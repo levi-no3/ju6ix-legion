@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.log
+
+# Local runtime state, sessions, settings, and secrets
+.ju6ix-legion/
+.env
+.env.*
+credentials.json
+*.pem
+*.pfx
+*.p12
+
+# Editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# Local backups and internal audit notes
+*.bak-*
+FIX-PROMPT.md
+
+# Build artifacts for the Windows desktop shell
+desktop/*.exe
+desktop/*.pdb
+
+# Proprietary brand fonts are not redistributed. Drop licensed .woff2 files
+# into web/fonts/ locally to enable them; the UI otherwise uses system fonts.
+web/fonts/*
+!web/fonts/README.md
