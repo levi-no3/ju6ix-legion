@@ -85,7 +85,9 @@ Menu shortcut, and registers an uninstaller. Options:
 .\desktop\install.ps1 -TargetDir "$env:TEMP\Ju6ixLegion"
 ```
 
-The desktop shell can also be built alone with `desktop\build.cmd`.
+The desktop shell can also be built alone with `desktop\build.cmd`. Tagged
+releases can attach a portable zip built by `desktop\package.ps1`, which
+includes a bundled Node runtime and needs no installation.
 
 ## Configuration
 

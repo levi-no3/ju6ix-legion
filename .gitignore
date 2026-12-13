@@ -26,6 +26,9 @@ FIX-PROMPT.md
 desktop/*.exe
 desktop/*.pdb
 
+# Portable release archives
+release/
+
 # Proprietary brand fonts are not redistributed. Drop licensed .woff2 files
 # into web/fonts/ locally to enable them; the UI otherwise uses system fonts.
 web/fonts/*
