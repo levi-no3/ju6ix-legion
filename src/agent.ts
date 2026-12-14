@@ -416,6 +416,9 @@ export async function runTurn(
             runtime.ui.stopThinking();
             runtime.ui.reasoning(chunk);
           },
+          onNotice: (message) => {
+            runtime.ui.notice(message);
+          },
         },
       );
     } catch (error) {

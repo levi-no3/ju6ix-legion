@@ -2030,6 +2030,20 @@ button:disabled {
   text-transform: uppercase;
 }
 
+.model-capability-tag {
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 9.5px;
+  text-transform: uppercase;
+}
+
+.model-capability-tag + .provider-tag {
+  margin-left: 0;
+}
+
 .modal-layer {
   position: fixed;
   inset: 0;

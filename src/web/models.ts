@@ -1,4 +1,5 @@
-import { PROVIDERS, type Config } from "../config.js";
+import { PROVIDERS, resolveApiKey, type Config } from "../config.js";
+import { getModelImageSupport } from "../providers/capabilities.js";
 import type { ProviderName } from "../types.js";
 
 export interface ModelOption {
@@ -6,6 +7,7 @@ export interface ModelOption {
   model: string;
   label: string;
   group: string;
+  supportsImages?: boolean;
 }
 
 const GROUP_NAMES: Record<ProviderName, string> = {
@@ -16,6 +18,17 @@ const GROUP_NAMES: Record<ProviderName, string> = {
 };
 
 export async function getModelOptions(config: Config): Promise<ModelOption[]> {
+  const imageSupport = new Map<ProviderName, Map<string, boolean>>();
+  await Promise.all(
+    (["openai", "sandbase"] as const).map(async (provider) => {
+      const profile = config.providers[provider];
+      const apiKey = resolveApiKey(provider, profile);
+      if (!apiKey) return;
+      const models = await getModelImageSupport(profile.baseUrl, apiKey);
+      if (models) imageSupport.set(provider, models);
+    }),
+  );
+
   const options: ModelOption[] = [];
   const seen = new Set<string>();
   const add = (provider: ProviderName, model: string, label?: string): void => {
@@ -24,11 +37,13 @@ export async function getModelOptions(config: Config): Promise<ModelOption[]> {
     const key = `${provider}:${clean}`;
     if (seen.has(key)) return;
     seen.add(key);
+    const supportsImages = imageSupport.get(provider)?.get(clean);
     options.push({
       provider,
       model: clean,
       label: label ?? clean,
       group: GROUP_NAMES[provider],
+      ...(supportsImages === undefined ? {} : { supportsImages }),
     });
   };
 

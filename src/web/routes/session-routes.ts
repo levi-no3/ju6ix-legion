@@ -10,6 +10,7 @@ import {
   settingsFromConfig,
   settingsForProvider,
 } from "../../config.js";
+import { modelSupportsImages } from "../../providers/capabilities.js";
 import { describeError } from "../../providers/http.js";
 import { createProvider } from "../../providers/index.js";
 import { createSession, deleteSession, listSessions, loadSession, saveSession } from "../../sessions.js";
@@ -115,6 +116,15 @@ async function sendMessage(
   const warning = credentialWarning(settings);
   if (warning) {
     throw new HttpError(400, `${warning} Configure it in Settings.`);
+  }
+  if (images.length > 0 && (settings.provider === "openai" || settings.provider === "sandbase")) {
+    const supportsImages = await modelSupportsImages(settings.baseUrl, settings.apiKey, settings.model);
+    if (supportsImages === false) {
+      throw new HttpError(
+        400,
+        `The model ${settings.model} does not accept image input. Choose a vision-capable model or remove the attachment.`,
+      );
+    }
   }
 
   session.provider = settings.provider;

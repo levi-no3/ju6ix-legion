@@ -491,6 +491,31 @@ function providerHasKey(provider) {
   return Boolean(state.info?.providers?.[provider]?.apiKeySet);
 }
 
+function currentModelOption() {
+  const current = currentProviderModel();
+  return state.models.find(
+    (option) => option.provider === current.provider && option.model === current.model,
+  );
+}
+
+function currentModelSupportsImages() {
+  return currentModelOption()?.supportsImages;
+}
+
+function textOnlyModelMessage() {
+  const current = currentProviderModel();
+  const label = current.model || "This model";
+  const candidate =
+    state.models.find(
+      (option) =>
+        option.provider === current.provider &&
+        option.model !== current.model &&
+        option.supportsImages === true,
+    ) || state.models.find((option) => option.supportsImages === true);
+  const suggestion = candidate ? ` Try ${candidate.model}.` : "";
+  return `${label} accepts text only. Switch to a vision-capable model to attach images.${suggestion}`;
+}
+
 function paintChrome() {
   const current = currentProviderModel();
   const sessionCwd = state.session?.cwd || state.info?.cwd || "";
@@ -826,6 +851,7 @@ function renderModelMenu() {
       blocks.push(
         `<button class="model-option${selected ? " selected" : ""}" type="button" data-provider="${escapeHtml(option.provider)}" data-model="${escapeHtml(option.model)}">
           <span>${escapeHtml(option.label)}</span>
+          ${option.supportsImages === false ? '<span class="model-capability-tag">Text only</span>' : ""}
           <span class="provider-tag">${escapeHtml(option.provider)}</span>
           ${selected ? '<svg class="model-option-check" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4L19 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}
         </button>`,
@@ -1121,6 +1147,10 @@ async function prepareImageFile(file) {
 }
 
 async function addImageFiles(fileList) {
+  if (currentModelSupportsImages() === false) {
+    showToast(textOnlyModelMessage(), "error");
+    return;
+  }
   const files = Array.from(fileList || []);
   const available = 4 - state.pendingImages.length;
   if (available <= 0) {
@@ -1223,6 +1253,10 @@ async function sendMessage() {
     name,
   }));
   if ((!text && images.length === 0) || state.busy) return;
+  if (images.length > 0 && currentModelSupportsImages() === false) {
+    showToast(textOnlyModelMessage(), "error");
+    return;
+  }
 
   let session;
   try {

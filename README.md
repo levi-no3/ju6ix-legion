@@ -17,7 +17,8 @@ npm packages are loaded when the application runs.
 - **Agent tools** - read, write, edit, list, glob, grep, shell, web fetch, todo
   plans, and subagents.
 - **Sessions that persist** - resume by id or continue the latest session for a
-  directory, switch models per session, attach images, and browse history.
+  directory, switch models per session, attach images with vision-capable
+  models, and browse history.
 - **Approval-aware safety** - ask or yolo modes, scoped "always allow" grants,
   and typed confirmation for destructive shell commands.
 - **Extensible core** - the Legion modules provide a plugin kernel, MCP client,
@@ -137,7 +138,7 @@ yourself. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ```sh
 npm run typecheck   # TypeScript, no emit
-npm test            # build, then run all node:test suites (173 tests)
+npm test            # build, then run all node:test suites (178 tests)
 npm run build       # compile to dist/
 ```
 

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { clampMaxTokens } from "../src/config.js";
 import { toAnthropicMessages } from "../src/providers/anthropic.js";
+import { parseModelImageSupport } from "../src/providers/capabilities.js";
 import { OpenAIProvider } from "../src/providers/openai.js";
 import { toOpenAIMessages } from "../src/providers/openai.js";
 import { toOllamaMessages } from "../src/providers/ollama.js";
@@ -112,6 +113,14 @@ test("image attachments are encoded for each provider", () => {
   assert.equal(openai[1].content[1].type, "image_url");
   assert.match(openai[1].content[1].image_url.url, /^data:image\/png;base64,/);
 
+  const textOnly = toOpenAIMessages("system", messages, { imageSupport: false }) as Array<
+    Record<string, any>
+  >;
+  assert.equal(typeof textOnly[1].content, "string");
+  assert.match(textOnly[1].content, /Image omitted: shot\.png/);
+  assert.match(textOnly[1].content, /does not accept image input/);
+  assert.doesNotMatch(JSON.stringify(textOnly), /aGVsbG8=/);
+
   const anthropic = toAnthropicMessages(messages) as Array<Record<string, any>>;
   assert.equal(anthropic[0].role, "user");
   assert.equal(anthropic[0].content[1].type, "image");
@@ -121,6 +130,137 @@ test("image attachments are encoded for each provider", () => {
   const ollama = toOllamaMessages("system", messages) as Array<Record<string, any>>;
   assert.deepEqual(ollama[1].images, ["aGVsbG8="]);
   assert.equal(ollama[1].content, "look");
+});
+
+test("model image support is parsed from OpenAI-compatible metadata", () => {
+  const parsed = parseModelImageSupport({
+    data: [
+      { id: "text-only", input_modalities: ["text"] },
+      { id: "vision", input_modalities: ["text", "image"] },
+      { id: "openrouter-vision", architecture: { input_modalities: ["image"] } },
+      { id: "legacy-vision", modalities: ["text", "image"] },
+      { id: "capability-vision", capabilities: { vision: true } },
+      { id: "unknown" },
+    ],
+  });
+  assert.equal(parsed.get("text-only"), false);
+  assert.equal(parsed.get("vision"), true);
+  assert.equal(parsed.get("openrouter-vision"), true);
+  assert.equal(parsed.get("legacy-vision"), true);
+  assert.equal(parsed.get("capability-vision"), true);
+  assert.equal(parsed.has("unknown"), false);
+});
+
+test("OpenAI provider omits images for a model advertised as text-only", async () => {
+  const bodies: Array<Record<string, any>> = [];
+  const notices: string[] = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith("/models")) {
+      return new Response(
+        JSON.stringify({ data: [{ id: "text-only", input_modalities: ["text"] }] }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    bodies.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, any>);
+    return new Response(
+      JSON.stringify({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }] }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  }) as typeof fetch;
+  try {
+    const provider = new OpenAIProvider({ baseUrl: "https://capabilities-text-only.test", apiKey: "k" });
+    const result = await provider.stream(
+      {
+        model: "text-only",
+        system: "system",
+        messages: [
+          {
+            role: "user",
+            content: "look",
+            images: [{ mimeType: "image/png", data: "aGVsbG8=", name: "shot.png" }],
+          },
+        ],
+        tools: [],
+        temperature: 0,
+        maxTokens: 100,
+        contextWindow: 8192,
+        signal: new AbortController().signal,
+      },
+      { onText: () => {}, onNotice: (message) => notices.push(message) },
+    );
+    assert.equal(result.content, "ok");
+    assert.equal(bodies.length, 1);
+    assert.equal(typeof bodies[0].messages[1].content, "string");
+    assert.match(bodies[0].messages[1].content, /Image omitted: shot\.png/);
+    assert.doesNotMatch(JSON.stringify(bodies[0]), /aGVsbG8=/);
+    assert.equal(notices.length, 1);
+    assert.match(notices[0], /does not accept image input/);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("OpenAI provider retries without images and remembers the rejection", async () => {
+  const bodies: Array<Record<string, any>> = [];
+  const notices: string[] = [];
+  let chatCalls = 0;
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith("/models")) {
+      return new Response("unavailable", { status: 503 });
+    }
+    chatCalls++;
+    bodies.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, any>);
+    if (chatCalls === 1) {
+      return new Response(
+        JSON.stringify({ error: { message: "messages[1].content must be a string" } }),
+        { status: 400, headers: { "content-type": "application/json" } },
+      );
+    }
+    return new Response(
+      JSON.stringify({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }] }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  }) as typeof fetch;
+  try {
+    const provider = new OpenAIProvider({ baseUrl: "https://capabilities-fallback.test", apiKey: "k" });
+    const request = {
+      model: "text-only",
+      system: "system",
+      messages: [
+        {
+          role: "user" as const,
+          content: "look",
+          images: [{ mimeType: "image/png", data: "aGVsbG8=", name: "shot.png" }],
+        },
+      ],
+      tools: [],
+      temperature: 0,
+      maxTokens: 100,
+      contextWindow: 8192,
+      signal: new AbortController().signal,
+    };
+    const first = await provider.stream(request, {
+      onText: () => {},
+      onNotice: (message) => notices.push(message),
+    });
+    assert.equal(first.content, "ok");
+    assert.equal(bodies.length, 2);
+    assert.equal(Array.isArray(bodies[0].messages[1].content), true);
+    assert.equal(typeof bodies[1].messages[1].content, "string");
+    assert.doesNotMatch(JSON.stringify(bodies[1]), /aGVsbG8=/);
+    assert.match(notices[0], /Retrying without the attached images/);
+
+    const second = await provider.stream(request, { onText: () => {} });
+    assert.equal(second.content, "ok");
+    assert.equal(bodies.length, 3);
+    assert.equal(typeof bodies[2].messages[1].content, "string");
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test("output tokens are clamped and max_completion_tokens is retried", async () => {

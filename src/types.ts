@@ -126,6 +126,7 @@ export interface ChatRequest {
 export interface StreamHandlers {
   onText(text: string): void;
   onReasoning?(text: string): void;
+  onNotice?(message: string): void;
 }
 
 export interface Usage {

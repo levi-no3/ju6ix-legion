@@ -56,6 +56,17 @@ test("destructive web approvals require typed confirmation", () => {
   assert.equal(needsDestructiveConfirmation({ destructive: false }, "once", undefined), false);
 });
 
+test("web client blocks image attachments for text-only models", async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const source = await fs.readFile(path.join(root, "web", "app.js"), "utf8");
+  assert.match(source, /function currentModelSupportsImages/);
+  assert.match(source, /currentModelSupportsImages\(\) === false/);
+  assert.match(source, /accepts text only/);
+  assert.match(source, /model-capability-tag">Text only/);
+  const styles = await fs.readFile(path.join(root, "web", "styles.css"), "utf8");
+  assert.match(styles, /\.model-capability-tag/);
+});
+
 test("web client renders typed confirmation for destructive approvals", async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const source = await fs.readFile(path.join(root, "web", "app.js"), "utf8");

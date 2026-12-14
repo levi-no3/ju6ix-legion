@@ -8,6 +8,11 @@ import type {
   ToolCall,
   Usage,
 } from "../types.js";
+import {
+  isImageContentError,
+  modelSupportsImages,
+  rememberModelImageSupport,
+} from "./capabilities.js";
 import { fetchWithRetry, requestSignal, versionedAiUrl } from "./http.js";
 import { parseSSE } from "./sse.js";
 
@@ -52,11 +57,33 @@ function appendName(current: string, incoming: string | undefined): string {
   return current + incoming;
 }
 
-export function toOpenAIMessages(system: string, messages: Message[]): Array<Record<string, unknown>> {
+function imagePlaceholder(image: { mimeType: string; name?: string }): string {
+  const label = image.name ? `: ${image.name}` : "";
+  return `[Image omitted${label} (${image.mimeType}). This model does not accept image input.]`;
+}
+
+function hasImages(messages: Message[]): boolean {
+  return messages.some((message) => message.role === "user" && (message.images?.length ?? 0) > 0);
+}
+
+export function toOpenAIMessages(
+  system: string,
+  messages: Message[],
+  options: { imageSupport?: boolean } = {},
+): Array<Record<string, unknown>> {
+  const imageSupport = options.imageSupport !== false;
   const output: Array<Record<string, unknown>> = [{ role: "system", content: system }];
   for (const message of messages) {
     if (message.role === "user") {
       if (message.images && message.images.length > 0) {
+        if (!imageSupport) {
+          const notes = message.images.map(imagePlaceholder);
+          output.push({
+            role: "user",
+            content: [message.content, ...notes].filter(Boolean).join("\n\n"),
+          });
+          continue;
+        }
         const parts: Array<Record<string, unknown>> = [];
         if (message.content) parts.push({ type: "text", text: message.content });
         for (const image of message.images) {
@@ -112,9 +139,17 @@ export class OpenAIProvider implements Provider {
     const url = versionedAiUrl(this.baseUrl, "/chat/completions");
     const signal = requestSignal(request.signal);
     const maxOutput = clampMaxTokens(request.maxTokens, request.model);
+    const attachedImages = hasImages(request.messages);
+    let imageSupport = true;
+    if (attachedImages) {
+      const known = await modelSupportsImages(this.baseUrl, this.apiKey, request.model);
+      if (known === false) {
+        imageSupport = false;
+        handlers.onNotice?.("This model does not accept image input. Attached images were omitted.");
+      }
+    }
     const bodyBase = {
       model: request.model,
-      messages: toOpenAIMessages(request.system, request.messages),
       tools: request.tools.map((tool) => ({
         type: "function",
         function: {
@@ -129,23 +164,38 @@ export class OpenAIProvider implements Provider {
       stream: true,
       temperature: request.temperature,
     };
-    const send = (key: "max_tokens" | "max_completion_tokens"): Promise<Response> =>
+    const send = (key: "max_tokens" | "max_completion_tokens", supportsImages: boolean): Promise<Response> =>
       fetchWithRetry(
         url,
         {
           method: "POST",
           headers,
-          body: JSON.stringify({ ...bodyBase, [key]: maxOutput }),
+          body: JSON.stringify({
+            ...bodyBase,
+            messages: toOpenAIMessages(request.system, request.messages, { imageSupport: supportsImages }),
+            [key]: maxOutput,
+          }),
         },
         signal,
       );
+    const sendWithTokenFallback = async (supportsImages: boolean): Promise<Response> => {
+      try {
+        return await send("max_tokens", supportsImages);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!/max_tokens|max_completion_tokens|unsupported|unknown parameter/i.test(message)) throw error;
+        return send("max_completion_tokens", supportsImages);
+      }
+    };
     let response: Response;
     try {
-      response = await send("max_tokens");
+      response = await sendWithTokenFallback(imageSupport);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (!/max_tokens|max_completion_tokens|unsupported|unknown parameter/i.test(message)) throw error;
-      response = await send("max_completion_tokens");
+      if (!attachedImages || !imageSupport || !isImageContentError(error)) throw error;
+      rememberModelImageSupport(this.baseUrl, request.model, false);
+      imageSupport = false;
+      handlers.onNotice?.("This model does not accept image input. Retrying without the attached images.");
+      response = await sendWithTokenFallback(false);
     }
 
     const contentType = response.headers.get("content-type") ?? "";
