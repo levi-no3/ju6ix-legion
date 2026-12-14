@@ -1,6 +1,6 @@
 {
   "name": "ju6ix-legion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Ju6ix Legion 1.0 desktop AI agent",
   "license": "MIT",
@@ -15,7 +15,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/src/cli.js",
-    "test": "npm run build && node --test dist/tests/glob.test.js dist/tests/context.test.js dist/tests/providers.test.js dist/tests/tools.test.js dist/tests/agent.test.js dist/tests/subagents.test.js dist/tests/sessions.test.js dist/tests/config.test.js dist/tests/paths.test.js dist/tests/shell-safety.test.js dist/tests/web.test.js dist/tests/legion-kernel.test.js dist/tests/legion-llm.test.js dist/tests/legion-llm-providers.test.js dist/tests/legion-session.test.js dist/tests/legion-agent.test.js dist/tests/legion-tools.test.js dist/tests/legion-todo-subagent.test.js dist/tests/legion-mcp.test.js dist/tests/legion-prompt-context.test.js dist/tests/legion-auth.test.js dist/tests/legion-sandbox.test.js dist/tests/legion-attachments.test.js dist/tests/legion-phases-20-37.test.js dist/tests/legion-phase10-19.test.js dist/tests/legion-phase18-31.test.js dist/tests/legion-phase21-34.test.js dist/tests/legion-phase20-plan.test.js dist/tests/legion-phase23-reminder.test.js dist/tests/legion-phase24-deliverables.test.js dist/tests/legion-phase25-34.test.js dist/tests/legion-phase35-40.test.js"
+    "test": "npm run build && node --test dist/tests/glob.test.js dist/tests/context.test.js dist/tests/providers.test.js dist/tests/tools.test.js dist/tests/agent.test.js dist/tests/subagents.test.js dist/tests/sessions.test.js dist/tests/config.test.js dist/tests/paths.test.js dist/tests/shell-safety.test.js dist/tests/web.test.js dist/tests/legion-kernel.test.js dist/tests/legion-llm.test.js dist/tests/legion-llm-providers.test.js dist/tests/legion-session.test.js dist/tests/legion-agent.test.js dist/tests/legion-tools.test.js dist/tests/legion-todo-subagent.test.js dist/tests/legion-mcp.test.js dist/tests/legion-prompt-context.test.js dist/tests/legion-auth.test.js dist/tests/legion-sandbox.test.js dist/tests/legion-attachments.test.js dist/tests/legion-phases-20-37.test.js dist/tests/legion-phase10-19.test.js dist/tests/legion-phase18-31.test.js dist/tests/legion-phase21-34.test.js dist/tests/legion-phase20-plan.test.js dist/tests/legion-phase23-reminder.test.js dist/tests/legion-phase24-deliverables.test.js dist/tests/legion-phase25-34.test.js dist/tests/legion-phase35-40.test.js dist/tests/settings.test.js"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

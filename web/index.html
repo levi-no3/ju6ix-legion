@@ -225,6 +225,22 @@
         </section>
 
         <section class="settings-section">
+          <div class="settings-section-title">Allowed folders</div>
+          <div class="field">
+            <span>Extra folders Legion may read and write</span>
+            <div class="model-editor">
+              <div class="model-chips" id="setAllowedFolders"></div>
+              <div class="model-add-row">
+                <input id="setAllowedFolder" type="text" placeholder="Add a folder path, e.g. C:\Users\you\Desktop" aria-label="Add an allowed folder">
+                <button class="secondary-button" id="browseAllowedFolder" type="button">Browse…</button>
+                <button class="secondary-button" id="addAllowedFolderButton" type="button">Add folder</button>
+              </div>
+            </div>
+            <p class="field-hint">The workspace is always allowed. Add other folders here when Legion needs to work outside it, such as your Desktop or Downloads.</p>
+          </div>
+        </section>
+
+        <section class="settings-section">
           <div class="settings-section-title">Behavior</div>
           <div class="field-grid three">
             <label class="field">

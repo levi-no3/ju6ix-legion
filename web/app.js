@@ -69,6 +69,10 @@ const els = {
   setKeyHint: $("setKeyHint"),
   setWorkspace: $("setWorkspace"),
   browseWorkspace: $("browseWorkspace"),
+  setAllowedFolders: $("setAllowedFolders"),
+  setAllowedFolder: $("setAllowedFolder"),
+  browseAllowedFolder: $("browseAllowedFolder"),
+  addAllowedFolderButton: $("addAllowedFolderButton"),
   setContextWindow: $("setContextWindow"),
   setMaxTokens: $("setMaxTokens"),
   setTemperature: $("setTemperature"),
@@ -93,6 +97,7 @@ const state = {
   settingsProvider: "ollama",
   settingsModels: [],
   settingsModel: "",
+  settingsAllowedFolders: [],
   renderTimer: 0,
   sessionRefreshTimer: 0,
 };
@@ -1429,6 +1434,60 @@ function selectSettingsModel(index) {
   renderSettingsModels();
 }
 
+function renderSettingsAllowedFolders() {
+  if (!state.settingsAllowedFolders.length) {
+    els.setAllowedFolders.innerHTML = '<span class="model-empty">Only the workspace is allowed.</span>';
+    return;
+  }
+  els.setAllowedFolders.innerHTML = state.settingsAllowedFolders
+    .map((folder, index) => `<span class="model-chip folder-chip">
+        <span class="folder-chip-path" title="${escapeHtml(folder)}">${escapeHtml(folder)}</span>
+        <button class="model-chip-remove" type="button" data-remove-folder="${index}" aria-label="Remove ${escapeHtml(folder)}">&times;</button>
+      </span>`)
+    .join("");
+}
+
+function commitSettingsAllowedFolder(raw) {
+  const folder = String(raw || "").trim();
+  if (!folder) return true;
+  if (folder.length > 1024) {
+    showToast("Folder path is too long.", "error");
+    return false;
+  }
+  if (state.settingsAllowedFolders.includes(folder)) {
+    els.setAllowedFolder.value = "";
+    showToast("That folder is already allowed.");
+    return true;
+  }
+  if (state.settingsAllowedFolders.length >= 32) {
+    showToast("At most 32 extra folders can be saved.", "error");
+    return false;
+  }
+  state.settingsAllowedFolders.push(folder);
+  els.setAllowedFolder.value = "";
+  renderSettingsAllowedFolders();
+  return true;
+}
+
+function addSettingsAllowedFolder() {
+  commitSettingsAllowedFolder(els.setAllowedFolder.value);
+}
+
+function removeSettingsAllowedFolder(index) {
+  if (!Number.isInteger(index) || !state.settingsAllowedFolders[index]) return;
+  state.settingsAllowedFolders.splice(index, 1);
+  renderSettingsAllowedFolders();
+}
+
+async function browseSettingsAllowedFolder() {
+  try {
+    const data = await api("/api/folder-dialog", { method: "POST" });
+    if (data.path) commitSettingsAllowedFolder(data.path);
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
 function populateSettingsProvider(provider) {
   const profile = state.info?.providers?.[provider];
   if (!profile) return;
@@ -1464,6 +1523,11 @@ function openSettings() {
   els.setProvider.value = state.info.provider;
   populateSettingsProvider(state.info.provider);
   els.setWorkspace.value = state.info.cwd || "";
+  state.settingsAllowedFolders = Array.isArray(state.info.allowOutsideRoots)
+    ? [...state.info.allowOutsideRoots]
+    : [];
+  els.setAllowedFolder.value = "";
+  renderSettingsAllowedFolders();
   els.setAutoApprove.checked = Boolean(state.info.autoApprove);
   els.setMaxTokens.value = String(state.info.maxTokens || "");
   els.setTemperature.value = String(state.info.temperature ?? "");
@@ -1531,6 +1595,7 @@ async function saveSettings(event) {
     showToast("Add at least one model for this provider.", "error");
     return;
   }
+  if (!commitSettingsAllowedFolder(els.setAllowedFolder.value)) return;
   const body = {
     provider,
     model: state.settingsModel || state.settingsModels[0],
@@ -1540,6 +1605,7 @@ async function saveSettings(event) {
     maxTokens: Number(els.setMaxTokens.value),
     temperature: Number(els.setTemperature.value),
     autoApprove: els.setAutoApprove.checked,
+    allowOutsideRoots: state.settingsAllowedFolders,
   };
   const apiKey = els.setApiKey.value.trim();
   if (apiKey) body.apiKey = apiKey;
@@ -2118,6 +2184,18 @@ function wireEvents() {
     if (select) selectSettingsModel(Number(select.dataset.modelIndex));
   });
   els.browseWorkspace.addEventListener("click", browseSettingsWorkspace);
+  els.addAllowedFolderButton.addEventListener("click", addSettingsAllowedFolder);
+  els.setAllowedFolder.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addSettingsAllowedFolder();
+    }
+  });
+  els.browseAllowedFolder.addEventListener("click", browseSettingsAllowedFolder);
+  els.setAllowedFolders.addEventListener("click", (event) => {
+    const remove = event.target.closest("[data-remove-folder]");
+    if (remove) removeSettingsAllowedFolder(Number(remove.dataset.removeFolder));
+  });
   els.quitButton.addEventListener("click", quitHarness);
 
   els.workspaceButton.addEventListener("click", chooseWorkspace);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadConfig, normalizeModelList } from "../src/config.js";
+import { loadConfig, MAX_ALLOWED_ROOTS, normalizeModelList, normalizeRootList } from "../src/config.js";
 
 test("provider model lists migrate and preserve the selected model", async (t) => {
   const home = await mkdtemp(path.join(os.tmpdir(), "ju6ix-config-"));
@@ -69,4 +69,13 @@ test("model lists are trimmed, deduplicated, and bounded", () => {
   assert.deepEqual(normalizeModelList("not-an-array", "fallback"), ["fallback"]);
   assert.deepEqual(normalizeModelList(["x".repeat(201), "ok"]), ["ok"]);
   assert.equal(normalizeModelList(Array.from({ length: 80 }, (_, index) => `m${index}`)).length, 64);
+});
+
+test("allowed folder lists are trimmed, deduplicated, and bounded", () => {
+  assert.deepEqual(normalizeRootList([" C:\\one ", "C:\\one", "", 4, "C:\\two"]), ["C:\\one", "C:\\two"]);
+  assert.deepEqual(normalizeRootList("not-an-array"), []);
+  assert.equal(
+    normalizeRootList(Array.from({ length: MAX_ALLOWED_ROOTS + 5 }, (_, index) => `C:\\folder-${index}`)).length,
+    MAX_ALLOWED_ROOTS,
+  );
 });

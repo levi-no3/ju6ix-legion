@@ -2296,6 +2296,15 @@ button:disabled {
   color: var(--text);
 }
 
+.folder-chip-path {
+  max-width: min(440px, 52vw);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .model-add-row {
   display: flex;
   gap: 7px;

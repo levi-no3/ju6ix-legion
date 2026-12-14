@@ -126,7 +126,9 @@ Legion executes commands on your machine. Treat model output as untrusted.
 - **Web UI** enforces the same destructive confirmation: type `yes` to unlock
   the allow buttons.
 - Shell environments are scrubbed of credential-shaped variables, and file
-  tools stay inside the workspace unless extra roots are allowed.
+  tools stay inside the workspace unless extra roots are allowed. Add extra
+  roots under **Settings → Allowed folders** in the web UI; changes apply to new
+  tool calls immediately.
 
 Do not paste secrets into prompts, and only grant approvals you would perform
 yourself. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
@@ -135,7 +137,7 @@ yourself. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ```sh
 npm run typecheck   # TypeScript, no emit
-npm test            # build, then run all node:test suites (169 tests)
+npm test            # build, then run all node:test suites (173 tests)
 npm run build       # compile to dist/
 ```
 

@@ -21,7 +21,14 @@ test("workspace paths reject escapes and allow explicit outside roots", async (t
     () => resolveAccessPath(root, "..\\..\\..\\Windows\\win.ini"),
     /outside the allowed workspace boundary/,
   );
-  await assert.rejects(() => resolveAccessPath(root, outsideFile), /outside the allowed workspace boundary/);
+  await assert.rejects(
+    () => resolveAccessPath(root, outsideFile),
+    (error: Error) => {
+      assert.match(error.message, /outside the allowed workspace boundary/);
+      assert.match(error.message, /Settings > Allowed folders/);
+      return true;
+    },
+  );
 
   const allowed = await resolveAccessPath(root, outsideFile, { allowOutsideRoots: [outside] });
   assert.equal(allowed.realPath, await fs.realpath(outsideFile));

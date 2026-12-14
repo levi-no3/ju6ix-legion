@@ -171,7 +171,7 @@ export async function resolveAccessPath(
   const allowedRoot = roots.find((root) => isWithin(realPath, root));
   if (!allowedRoot) {
     throw new InputError(
-      `Path is outside the allowed workspace boundary: ${input}. Add it to allowOutsideRoots to permit it.`,
+      `Path is outside the allowed workspace boundary: ${input}. Add the folder under Settings > Allowed folders, or add it to allowOutsideRoots in config.json, to permit it.`,
     );
   }
   const outsideWorkspace = !isWithin(realPath, workspaceRoot);
