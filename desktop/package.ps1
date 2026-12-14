@@ -12,11 +12,14 @@ Directory for the zip. Defaults to <repository>\release.
 #>
 [CmdletBinding()]
 param(
-    [string]$OutputDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'release')
+    [string]$OutputDir
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+if (-not $OutputDir) {
+    $OutputDir = Join-Path $root 'release'
+}
 $exe = Join-Path $PSScriptRoot 'Ju6ix Legion 1.0.exe'
 $cli = Join-Path $root 'dist\src\cli.js'
 
