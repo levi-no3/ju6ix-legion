@@ -12,7 +12,7 @@ export function createProvider(settings: Settings): Provider {
     case "anthropic":
       return new AnthropicProvider(options);
     case "openai":
-      return new OpenAIProvider(options);
+    case "openrouter":
     case "sandbase":
       return new OpenAIProvider(options);
   }

@@ -9,8 +9,9 @@ npm packages are loaded when the application runs.
 
 ## Highlights
 
-- **Multiple providers** - OpenAI-compatible endpoints (OpenAI, Sandbase, and
-  custom base URLs), Anthropic, and local Ollama models.
+- **Multiple providers** - OpenAI-compatible endpoints (OpenAI, OpenRouter,
+  Sandbase, and custom base URLs), Anthropic, and local Ollama models. OpenRouter
+  ships with a free-model roster, including vision and tool-calling models.
 - **Terminal and web** - an interactive CLI plus a local web UI served on
   `127.0.0.1` with a per-run access token.
 - **Desktop app** - a small WebView2 shell for Windows with a per-user installer.
@@ -104,11 +105,12 @@ can also come from the environment:
 
 | Variable | Purpose |
 | --- | --- |
-| `HARNESS_PROVIDER` | `ollama`, `openai`, `sandbase`, or `anthropic` |
+| `HARNESS_PROVIDER` | `ollama`, `openai`, `openrouter`, `sandbase`, or `anthropic` |
 | `HARNESS_MODEL` | Override the model |
 | `HARNESS_BASE_URL` | Override the provider base URL |
 | `HARNESS_API_KEY` | Shared API key fallback |
 | `OPENAI_API_KEY` | OpenAI (and OpenAI-compatible) key |
+| `OPENROUTER_API_KEY` | OpenRouter key (free models available) |
 | `ANTHROPIC_API_KEY` | Anthropic key |
 | `OLLAMA_HOST` | Ollama endpoint |
 
@@ -138,7 +140,7 @@ yourself. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ```sh
 npm run typecheck   # TypeScript, no emit
-npm test            # build, then run all node:test suites (178 tests)
+npm test            # build, then run all node:test suites (180 tests)
 npm run build       # compile to dist/
 ```
 

@@ -11,6 +11,7 @@ import {
   maskKey,
   normalizeModelList,
   PROVIDERS,
+  resolveApiKey,
   saveConfig,
   settingsFromConfig,
   settingsForProvider,
@@ -106,7 +107,7 @@ function parseArgs(argv: string[]): CliArgs {
       case "--provider": {
         const provider = takeValue(flag);
         if (!isProviderName(provider)) {
-          throw new CliError(`Unknown provider "${provider}". Use ollama, openai, or anthropic.`);
+          throw new CliError(`Unknown provider "${provider}". Use ${PROVIDERS.join(", ")}.`);
         }
         args.provider = provider;
         break;
@@ -178,7 +179,7 @@ Options:
       --no-open               Do not open the web UI automatically
   -p, --print <text>          One-shot mode
   -m, --model <name>          Override the model for this run
-      --provider <name>       ollama, openai, or anthropic
+      --provider <name>       ${PROVIDERS.join(", ")}
   -d, --dir <path>            Workspace directory (default: current directory)
   -c, --continue              Resume the latest session for this directory
       --session <id>          Resume a specific session
@@ -366,14 +367,7 @@ async function handleCommand(line: string, app: AppState, ui: ConsoleUi): Promis
         const lines = ["Providers:"];
         for (const name of PROVIDERS) {
           const profile = app.config.providers[name];
-          const key =
-            profile.apiKey ||
-            (name === "openai"
-              ? process.env.OPENAI_API_KEY
-              : name === "anthropic"
-                ? process.env.ANTHROPIC_API_KEY
-                : "") ||
-            "";
+          const key = resolveApiKey(name, profile);
           const marker = name === app.settings.provider ? "*" : " ";
           const status = name === "ollama" ? "local" : key ? "key set" : "no key";
           lines.push(`${marker} ${name}  ${profile.model}  ${status}`);
@@ -382,7 +376,7 @@ async function handleCommand(line: string, app: AppState, ui: ConsoleUi): Promis
         return true;
       }
       if (!isProviderName(rest)) {
-        ui.error(`Unknown provider "${rest}". Use ollama, openai, or anthropic.`);
+        ui.error(`Unknown provider "${rest}". Use ${PROVIDERS.join(", ")}.`);
         return true;
       }
       app.config.provider = rest;

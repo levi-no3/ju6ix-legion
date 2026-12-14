@@ -56,6 +56,12 @@ test("destructive web approvals require typed confirmation", () => {
   assert.equal(needsDestructiveConfirmation({ destructive: false }, "once", undefined), false);
 });
 
+test("settings offers the OpenRouter provider", async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const html = await fs.readFile(path.join(root, "web", "index.html"), "utf8");
+  assert.match(html, /<option value="openrouter">OpenRouter \(free models\)<\/option>/);
+});
+
 test("web client blocks image attachments for text-only models", async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const source = await fs.readFile(path.join(root, "web", "app.js"), "utf8");

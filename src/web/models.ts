@@ -13,6 +13,7 @@ export interface ModelOption {
 const GROUP_NAMES: Record<ProviderName, string> = {
   ollama: "Local · Ollama",
   openai: "OpenAI-compatible",
+  openrouter: "OpenRouter · Free",
   sandbase: "Sandbase (DeepSeek)",
   anthropic: "Anthropic",
 };
@@ -20,7 +21,7 @@ const GROUP_NAMES: Record<ProviderName, string> = {
 export async function getModelOptions(config: Config): Promise<ModelOption[]> {
   const imageSupport = new Map<ProviderName, Map<string, boolean>>();
   await Promise.all(
-    (["openai", "sandbase"] as const).map(async (provider) => {
+    (["openai", "openrouter", "sandbase"] as const).map(async (provider) => {
       const profile = config.providers[provider];
       const apiKey = resolveApiKey(provider, profile);
       if (!apiKey) return;

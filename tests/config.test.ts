@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadConfig, MAX_ALLOWED_ROOTS, normalizeModelList, normalizeRootList } from "../src/config.js";
+import {
+  isProviderName,
+  loadConfig,
+  MAX_ALLOWED_ROOTS,
+  normalizeModelList,
+  normalizeRootList,
+  resolveApiKey,
+} from "../src/config.js";
 
 test("provider model lists migrate and preserve the selected model", async (t) => {
   const home = await mkdtemp(path.join(os.tmpdir(), "ju6ix-config-"));
@@ -62,6 +69,33 @@ test("legacy autoApprove=true migrates to yolo with a warning", async (t) => {
   assert.equal(loaded.config.approval.mode, "yolo");
   assert.equal(loaded.warnings.length, 1);
   assert.match(loaded.warnings[0], /autoApprove/);
+});
+
+test("OpenRouter ships a free-model roster and resolves its environment key", async (t) => {
+  const home = await mkdtemp(path.join(os.tmpdir(), "ju6ix-config-openrouter-"));
+  const previousHome = process.env.JU6IX_HOME;
+  const previousKey = process.env.OPENROUTER_API_KEY;
+  process.env.JU6IX_HOME = home;
+  delete process.env.OPENROUTER_API_KEY;
+  t.after(async () => {
+    if (previousHome === undefined) delete process.env.JU6IX_HOME;
+    else process.env.JU6IX_HOME = previousHome;
+    if (previousKey === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = previousKey;
+    await rm(home, { recursive: true, force: true });
+  });
+
+  const loaded = await loadConfig();
+  const profile = loaded.config.providers.openrouter;
+  assert.equal(profile.baseUrl, "https://openrouter.ai/api/v1");
+  assert.equal(profile.model, "openrouter/free");
+  assert.ok(profile.models.includes("openrouter/free"));
+  assert.ok(profile.models.includes("nvidia/nemotron-3.5-lightning:free"));
+  assert.equal(profile.contextWindow, 200000);
+  assert.equal(isProviderName("openrouter"), true);
+
+  process.env.OPENROUTER_API_KEY = "test-openrouter-key";
+  assert.equal(resolveApiKey("openrouter", profile), "test-openrouter-key");
 });
 
 test("model lists are trimmed, deduplicated, and bounded", () => {

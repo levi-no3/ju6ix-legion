@@ -126,7 +126,18 @@ export interface Settings {
   allowLocalFetch: boolean;
 }
 
-export const PROVIDERS: ProviderName[] = ["ollama", "openai", "sandbase", "anthropic"];
+export const PROVIDERS: ProviderName[] = ["ollama", "openai", "openrouter", "sandbase", "anthropic"];
+
+const OPENROUTER_FREE_MODELS = [
+  "openrouter/free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "meta/muse-ember-1.1:free",
+  "recursive/flint-v1.1:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "liquid/lfm-3-1.7b:free",
+];
 
 const DEFAULT_PROFILES: Record<ProviderName, ProviderProfile> = {
   ollama: {
@@ -142,6 +153,13 @@ const DEFAULT_PROFILES: Record<ProviderName, ProviderProfile> = {
     model: "gpt-4o-mini",
     models: ["gpt-4o-mini"],
     contextWindow: 128000,
+  },
+  openrouter: {
+    baseUrl: "https://openrouter.ai/api/v1",
+    apiKey: "",
+    model: "openrouter/free",
+    models: OPENROUTER_FREE_MODELS,
+    contextWindow: 200000,
   },
   sandbase: {
     baseUrl: "https://api.sandbase.ai/v1",
@@ -160,7 +178,13 @@ const DEFAULT_PROFILES: Record<ProviderName, ProviderProfile> = {
 };
 
 export function isProviderName(value: unknown): value is ProviderName {
-  return value === "ollama" || value === "openai" || value === "sandbase" || value === "anthropic";
+  return (
+    value === "ollama" ||
+    value === "openai" ||
+    value === "openrouter" ||
+    value === "sandbase" ||
+    value === "anthropic"
+  );
 }
 
 export function harnessHome(): string {
@@ -347,6 +371,7 @@ export function resolveApiKey(provider: ProviderName, profile: ProviderProfile):
   if (!apiKey && provider === "openai") {
     apiKey = process.env.DSH_API_KEY?.trim() ?? process.env.OPENAI_API_KEY?.trim() ?? "";
   }
+  if (!apiKey && provider === "openrouter") apiKey = process.env.OPENROUTER_API_KEY?.trim() ?? "";
   if (!apiKey && provider === "anthropic") apiKey = process.env.ANTHROPIC_API_KEY?.trim() ?? "";
   return apiKey;
 }
@@ -413,6 +438,9 @@ export function credentialWarning(settings: Settings): string | null {
   }
   if (settings.provider === "openai" && !settings.apiKey && !isLocalUrl(settings.baseUrl)) {
     return `No API key configured for ${settings.baseUrl}. Set OPENAI_API_KEY or providers.openai.apiKey in ${configFile()}.`;
+  }
+  if (settings.provider === "openrouter" && !settings.apiKey && !isLocalUrl(settings.baseUrl)) {
+    return `No OpenRouter API key configured. Set OPENROUTER_API_KEY or providers.openrouter.apiKey in ${configFile()}.`;
   }
   return null;
 }

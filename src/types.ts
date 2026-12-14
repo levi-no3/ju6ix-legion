@@ -1,4 +1,4 @@
-export type ProviderName = "ollama" | "openai" | "sandbase" | "anthropic";
+export type ProviderName = "ollama" | "openai" | "openrouter" | "sandbase" | "anthropic";
 
 export interface ToolCall {
   id: string;

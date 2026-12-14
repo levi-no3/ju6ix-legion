@@ -117,7 +117,12 @@ async function sendMessage(
   if (warning) {
     throw new HttpError(400, `${warning} Configure it in Settings.`);
   }
-  if (images.length > 0 && (settings.provider === "openai" || settings.provider === "sandbase")) {
+  if (
+    images.length > 0 &&
+    (settings.provider === "openai" ||
+      settings.provider === "openrouter" ||
+      settings.provider === "sandbase")
+  ) {
     const supportsImages = await modelSupportsImages(settings.baseUrl, settings.apiKey, settings.model);
     if (supportsImages === false) {
       throw new HttpError(
