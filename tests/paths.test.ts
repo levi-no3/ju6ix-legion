@@ -24,7 +24,7 @@ test("workspace paths reject escapes and allow explicit outside roots", async (t
   await assert.rejects(() => resolveAccessPath(root, outsideFile), /outside the allowed workspace boundary/);
 
   const allowed = await resolveAccessPath(root, outsideFile, { allowOutsideRoots: [outside] });
-  assert.equal(allowed.realPath, outsideFile);
+  assert.equal(allowed.realPath, await fs.realpath(outsideFile));
   assert.equal(allowed.outsideWorkspace, true);
   assert.match(displayPath(root, outsideFile), /^\[outside\] /);
 
@@ -37,6 +37,33 @@ test("workspace paths reject escapes and allow explicit outside roots", async (t
     () => readFileTool.execute({ path: path.relative(root, outsideFile) }, ctx),
     /outside the allowed workspace boundary/,
   );
+});
+
+test("display paths canonicalize aliased workspace roots", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "ju6ix-paths-display-"));
+  const linkParent = await fs.mkdtemp(path.join(os.tmpdir(), "ju6ix-paths-display-link-"));
+  t.after(async () => {
+    await fs.rm(root, { recursive: true, force: true });
+    await fs.rm(linkParent, { recursive: true, force: true });
+  });
+  const alias = path.join(linkParent, "workspace");
+  try {
+    await fs.symlink(root, alias, "junction");
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EPERM" || code === "EACCES") {
+      t.skip("symlink creation is not permitted on this machine");
+      return;
+    }
+    throw error;
+  }
+  const file = path.join(root, "nested", "a.txt");
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, "x", "utf8");
+
+  assert.equal(displayPath(alias, file), "nested/a.txt");
+  assert.equal(displayPath(alias, path.join(root, "nested", "new.txt")), "nested/new.txt");
+  assert.match(displayPath(alias, path.join(linkParent, "elsewhere.txt")), /^\[outside\] /);
 });
 
 test("a workspace symlink cannot escape the boundary", async (t) => {

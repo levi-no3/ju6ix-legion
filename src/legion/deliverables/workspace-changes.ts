@@ -8,7 +8,7 @@
  * @module legion/deliverables/workspace-changes
  */
 
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Buffer } from "node:buffer";
@@ -35,6 +35,14 @@ import type {
 const DEFAULT_MAX_FILES = 200;
 const DEFAULT_MAX_PATCH_BYTES = 512 * 1024;
 const DEFAULT_MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
+
+async function canonicalDirectory(value: string): Promise<string> {
+  try {
+    return await realpath(value);
+  } catch {
+    return path.resolve(value);
+  }
+}
 
 function sameRoot(left: string, right: string): boolean {
   const a = path.resolve(left);
@@ -132,7 +140,7 @@ export class WorkspaceChangesService extends Service {
    * stages the full working tree, including untracked but not ignored files.
    */
   async snapshot(cwd: string, signal?: AbortSignal): Promise<WorkspaceSnapshot> {
-    const resolvedCwd = path.resolve(cwd);
+    const resolvedCwd = await canonicalDirectory(cwd);
     const rootResult = await this.run(
       ["rev-parse", "--show-toplevel"],
       resolvedCwd,
@@ -144,7 +152,7 @@ export class WorkspaceChangesService extends Service {
         `"${resolvedCwd}" is not inside a Git repository: ${rootResult.stderr.trim() || "no work tree"}`,
       );
     }
-    const root = path.resolve(rootResult.stdout.trim());
+    const root = await canonicalDirectory(rootResult.stdout.trim());
     const scratch = await mkdtemp(path.join(os.tmpdir(), "ju6ix-changes-"));
     const index = path.join(scratch, "index");
     try {

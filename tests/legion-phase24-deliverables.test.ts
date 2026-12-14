@@ -313,7 +313,7 @@ test("real git snapshots capture edits, additions, deletions, and binaries", asy
   const ctx = new Context();
   const service = new WorkspaceChangesService(ctx, { now: () => 42 });
   const before = await service.snapshot(repo);
-  assert.equal(before.cwd, path.resolve(repo));
+  assert.equal(before.cwd, await fs.realpath(repo));
   assert.equal(before.createdAt, 42);
   assert.match(before.tree, /^[0-9a-f]{40,64}$/);
 
@@ -421,6 +421,37 @@ test("real git snapshots capture edits, additions, deletions, and binaries", asy
     () => service.snapshot(repo, controller.signal),
     isChangesError("CHANGES_ABORTED"),
   );
+});
+
+test("snapshots canonicalize aliased repository paths", async (t) => {
+  const repo = await tempDirectory(t, "ju6ix-changes-alias-");
+  try {
+    await git(repo, "--version");
+  } catch {
+    t.skip("git is not installed");
+    return;
+  }
+  await git(repo, "init", "-q");
+  await fs.writeFile(path.join(repo, "a.txt"), "one\n");
+
+  const linkParent = await tempDirectory(t, "ju6ix-changes-alias-link-");
+  const alias = path.join(linkParent, "repo");
+  try {
+    await fs.symlink(repo, alias, "junction");
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EPERM" || code === "EACCES") {
+      t.skip("symlink creation is not permitted on this machine");
+      return;
+    }
+    throw error;
+  }
+
+  const service = new WorkspaceChangesService(new Context());
+  const snapshot = await service.snapshot(alias);
+  const canonical = await fs.realpath(repo);
+  assert.equal(snapshot.cwd, canonical);
+  assert.equal(snapshot.root, canonical);
 });
 
 test("non-repositories and runner failures surface stable errors", async (t) => {

@@ -1,4 +1,4 @@
-import { promises as fs } from "node:fs";
+import { promises as fs, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { InputError } from "./input.js";
@@ -99,6 +99,42 @@ async function realpathAllowingMissing(target: string): Promise<string> {
   }
 }
 
+function realpathAllowingMissingSync(target: string): string {
+  let current = path.resolve(target);
+  const missing: string[] = [];
+  for (;;) {
+    try {
+      const real = realpathSync.native(current);
+      return missing.length > 0 ? path.join(real, ...missing.reverse()) : real;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") return path.resolve(target);
+      const parent = path.dirname(current);
+      if (parent === current) return path.resolve(target);
+      missing.push(path.basename(current));
+      current = parent;
+    }
+  }
+}
+
+const canonicalDirectoryCache = new Map<string, string>();
+
+function canonicalDirectory(target: string): string {
+  const absolute = path.resolve(target);
+  const key = comparisonPath(absolute);
+  const cached = canonicalDirectoryCache.get(key);
+  if (cached !== undefined) return cached;
+  let real: string;
+  try {
+    real = realpathSync.native(absolute);
+  } catch {
+    return absolute;
+  }
+  if (canonicalDirectoryCache.size >= 64) canonicalDirectoryCache.clear();
+  canonicalDirectoryCache.set(key, real);
+  return real;
+}
+
 function protectedRoots(): string[] {
   const home = os.homedir();
   const appData = process.env.APPDATA;
@@ -151,8 +187,17 @@ export async function resolveAccessPath(
 }
 
 export function displayPath(cwd: string, target: string): string {
-  if (!isWithin(target, cwd)) return `[outside] ${target}`;
-  const relative = path.relative(cwd, target);
+  const root = path.resolve(cwd);
+  const absolute = path.resolve(target);
+  // Windows can report the same directory as an 8.3 short name or a junction
+  // while resolved paths use the long form. Canonicalize the root before
+  // deciding a target is outside it.
+  const canonicalRoot = isWithin(absolute, root) ? root : canonicalDirectory(root);
+  const resolved = isWithin(absolute, canonicalRoot)
+    ? absolute
+    : realpathAllowingMissingSync(absolute);
+  if (!isWithin(resolved, canonicalRoot)) return `[outside] ${target}`;
+  const relative = path.relative(canonicalRoot, resolved);
   if (!relative) return ".";
   return relative.split(path.sep).join("/");
 }
