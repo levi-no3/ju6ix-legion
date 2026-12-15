@@ -198,6 +198,10 @@ export function configFile(): string {
   return path.join(harnessHome(), "config.json");
 }
 
+export function workspaceFile(): string {
+  return path.join(harnessHome(), "workspace.txt");
+}
+
 export function sessionsDir(): string {
   return path.join(harnessHome(), "sessions");
 }

@@ -3,7 +3,8 @@
  * Schema projection â€” the subset of Schemastery that the harness needs for
  * plugin configs, tool parameters and settings documents.
  *
- * Ported from `@deepseek-ai/schemastery` (subset) for the Legion kernel.
+ * Adapted from a MIT-licensed schema validator subset. See
+ * THIRD_PARTY_NOTICES.md for attribution.
  *
  * @module legion/kernel/schema
  */

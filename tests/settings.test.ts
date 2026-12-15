@@ -97,6 +97,17 @@ test("settings API persists allowed folders and clears them", async (t) => {
   };
   assert.deepEqual(cleared.state.allowOutsideRoots, []);
   assert.equal(cleared.state.allowEntirePc, false);
+
+  const workspaceUpdate = await fetch(`${handle.url}api/workspace`, {
+    method: "PUT",
+    headers: { "content-type": "application/json", "x-harness-token": token },
+    body: JSON.stringify({ path: outside }),
+  });
+  assert.equal(workspaceUpdate.status, 200);
+  const workspacePayload = (await workspaceUpdate.json()) as { cwd: string };
+  assert.equal(workspacePayload.cwd, outside);
+  const savedWorkspace = (await fs.readFile(path.join(home, "workspace.txt"), "utf8")).trim();
+  assert.equal(savedWorkspace, outside);
 });
 
 test("image messages are rejected before a text-only session is mutated", async (t) => {

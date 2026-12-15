@@ -5,8 +5,8 @@
  * `HarnessError` values carrying a stable machine-readable `code`, so callers
  * can branch on the code instead of matching message text.
  *
- * Ported from `@deepseek-ai/dsh-error` (the `HarnessError` base and taxonomy
- * conventions) for the dependency-free Legion kernel.
+ * Adapted from MIT-licensed upstream code. See THIRD_PARTY_NOTICES.md for
+ * attribution.
  *
  * @module legion/kernel/errors
  */

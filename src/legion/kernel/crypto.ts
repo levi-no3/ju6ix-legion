@@ -1,8 +1,8 @@
 /**
  * Identifier and hashing helpers built on `node:crypto`.
  *
- * Ported from `@deepseek-ai/dsh-util-crypto` for the dependency-free Legion
- * kernel.
+ * Adapted from MIT-licensed upstream code. See THIRD_PARTY_NOTICES.md for
+ * attribution.
  *
  * @module legion/kernel/crypto
  */

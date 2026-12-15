@@ -1,8 +1,8 @@
 /**
  * JSON value helpers, deep freeze/clone/equality.
  *
- * Ported from `@deepseek-ai/dsh-util-values` for the dependency-free Legion
- * kernel. Only Node.js builtins are used.
+ * Adapted from MIT-licensed upstream code. See THIRD_PARTY_NOTICES.md for
+ * attribution. Only Node.js builtins are used.
  *
  * @module legion/kernel/values
  */

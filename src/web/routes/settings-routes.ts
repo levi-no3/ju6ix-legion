@@ -5,6 +5,7 @@ import {
   clampMaxTokens,
   configFile,
   EFFORT_LEVELS,
+  harnessHome,
   isEffortLevel,
   isProviderName,
   MAX_ALLOWED_ROOTS,
@@ -15,6 +16,7 @@ import {
   PROVIDERS,
   resolveApiKey,
   saveConfig,
+  workspaceFile,
 } from "../../config.js";
 import { loadSession, saveSession } from "../../sessions.js";
 import { VERSION } from "../../version.js";
@@ -164,6 +166,8 @@ async function updateWorkspace(
   const stat = await fs.stat(resolved).catch(() => null);
   if (!stat?.isDirectory()) throw new HttpError(400, `Not a directory: ${resolved}`);
   context.cwd = resolved;
+  await fs.mkdir(harnessHome(), { recursive: true });
+  await fs.writeFile(workspaceFile(), `${resolved}\n`, "utf8");
 
   let session = null;
   if (typeof body.sessionId === "string" && body.sessionId) {

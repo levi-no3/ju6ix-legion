@@ -248,6 +248,12 @@ function shortPath(value) {
   return `${text.slice(0, 20)}…${text.slice(-24)}`;
 }
 
+function sameWorkspacePath(left, right) {
+  const normalize = (value) =>
+    String(value ?? "").replace(/\\/g, "/").replace(/\/+$/g, "").toLowerCase();
+  return normalize(left) === normalize(right);
+}
+
 function estimateTextTokens(value) {
   const text = String(value || "");
   let ascii = 0;
@@ -1978,7 +1984,9 @@ async function boot() {
 
     const preferred = localStorage.getItem("harness.lastSession");
     const target =
-      state.sessions.find((session) => session.id === preferred) || state.sessions[0];
+      state.sessions.find(
+        (session) => session.id === preferred && sameWorkspacePath(session.cwd, info.cwd),
+      ) || state.sessions.find((session) => sameWorkspacePath(session.cwd, info.cwd));
     if (target) await openSession(target.id, { scroll: true, silent: true });
     else newChat({ focus: false });
 

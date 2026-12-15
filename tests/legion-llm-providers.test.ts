@@ -6,7 +6,7 @@ import {
   createAssistantMessage,
   createUserMessage,
   DeepSeekAdapter,
-  DeepSeekLlmApiExtensionRegistry,
+  LlmApiExtensionRegistry,
   deepSeekImageTokens,
   deepSeekRequestImageDimensions,
   deepSeekReplayState,
@@ -21,17 +21,21 @@ import {
 } from "../src/legion/llm/index.js";
 import type { Provider } from "../src/types.js";
 
-test("DeepSeek extension registry prepares fields, headers, and acceptance", async () => {
+test("LLM API extension registry prepares fields, headers, and acceptance", async () => {
   const ctx = new Context();
-  const fiber = ctx.plugin(DeepSeekLlmApiExtensionRegistry);
-  const registry = fiber.ctx.get<DeepSeekLlmApiExtensionRegistry>("deepseekLlmApiExtensions");
+  const fiber = ctx.plugin(LlmApiExtensionRegistry);
+  const registry = fiber.ctx.get<LlmApiExtensionRegistry>("llmApiExtensions");
   assert.ok(registry);
   let accepted = 0;
 
+  assert.throws(
+    () => registry.registerHeader("x-legacy-trace", { value: () => "legacy" }),
+    /x-ju6ix-legion/,
+  );
   registry.register("trace", {
     prepare: () => ({ value: { enabled: true }, accept: () => { accepted++; } }),
   });
-  registry.registerHeader("x-deepseek-harness-trace", {
+  registry.registerHeader("x-ju6ix-legion-trace", {
     value: (request) => (request.sessionId ? request.sessionId : undefined),
   });
 
@@ -42,7 +46,7 @@ test("DeepSeek extension registry prepares fields, headers, and acceptance", asy
   });
   assert.deepEqual({ ...prepared.fields }, { trace: { enabled: true } });
   assert.deepEqual(registry.headers({ sessionId: "session-1" }), {
-    "x-deepseek-harness-trace": "session-1",
+    "x-ju6ix-legion-trace": "session-1",
   });
   await prepared.accept();
   await prepared.accept();

@@ -1,7 +1,8 @@
 /**
  * Deadlines, timeouts and idle watchdogs built on Node.js timers.
  *
- * Ported from `@deepseek-ai/dsh-timeout` for the dependency-free Legion kernel.
+ * Adapted from MIT-licensed upstream code. See THIRD_PARTY_NOTICES.md for
+ * attribution.
  *
  * @module legion/kernel/timeout
  */

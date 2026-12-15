@@ -72,6 +72,17 @@ test("settings exposes the entire PC access warning", async () => {
   );
 });
 
+test("web client restores only sessions in the current workspace", async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const source = await fs.readFile(path.join(root, "web", "app.js"), "utf8");
+  assert.match(source, /function sameWorkspacePath/);
+  assert.match(
+    source,
+    /session\.id === preferred && sameWorkspacePath\(session\.cwd, info\.cwd\)/,
+  );
+  assert.match(source, /state\.sessions\.find\(\(session\) => sameWorkspacePath\(session\.cwd, info\.cwd\)\)/);
+});
+
 test("web client blocks image attachments for text-only models", async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const source = await fs.readFile(path.join(root, "web", "app.js"), "utf8");

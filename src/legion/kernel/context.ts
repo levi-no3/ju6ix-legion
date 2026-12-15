@@ -2,7 +2,8 @@
  * The Cordis-style context: a plugin container, service registry, event bus and
  * effect lifecycle owner.
  *
- * Key semantics ported from `@deepseek-ai/cordis`:
+ * Key semantics adapted from the Cordis plugin model. See
+ * THIRD_PARTY_NOTICES.md for attribution.
  * - a context is a proxy that exposes registered services as properties;
  * - `ctx.plugin()` loads a plugin in a child scope (fiber) and disposes all of
  *   its registrations when the fiber is disposed;

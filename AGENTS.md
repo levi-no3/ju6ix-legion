@@ -1,13 +1,13 @@
 # Ju6ix Legion 1.0 Harness
 
 This repository is the **Ju6ix Legion 1.0 harness**, a local-first AI coding
-agent published by Ju6ix. It is not DeepSeek Harness and is not published by
-DeepSeek.
+agent published by Ju6ix. It is an independent project, not a DeepSeek product,
+and is not affiliated with any model provider.
 
-Some Legion modules are ported from or inspired by the MIT-licensed DeepSeek
-Harness packages (`@deepseek-ai/dsh-*`). Those references are upstream
-attribution only. Do not describe this application, its UI, or its releases as
-"DeepSeek Harness."
+Some Legion modules adapt MIT-licensed upstream code. That is third-party
+attribution only, documented in `THIRD_PARTY_NOTICES.md`; it does not define
+this project's name, publisher, or identity. Do not describe this application,
+its UI, or its releases as a DeepSeek product.
 
 ## Project layout
 

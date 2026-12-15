@@ -3,7 +3,8 @@
  *
  * A brand is a compile-time-only intersection that makes structurally
  * identical primitives distinguishable (`SessionId` vs `ToolCallId`).
- * Ported from `@deepseek-ai/dsh-brand` for the dependency-free Legion kernel.
+ * Adapted from MIT-licensed upstream code. See THIRD_PARTY_NOTICES.md for
+ * attribution.
  *
  * @module legion/kernel/brand
  */

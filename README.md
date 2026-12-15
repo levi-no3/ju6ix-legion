@@ -142,7 +142,7 @@ yourself. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ```sh
 npm run typecheck   # TypeScript, no emit
-npm test            # build, then run all node:test suites (183 tests)
+npm test            # build, then run all node:test suites (184 tests)
 npm run build       # compile to dist/
 ```
 
@@ -171,12 +171,10 @@ full suite first.
   checkout without them falls back to the system font stack. See
   [web/fonts/README.md](web/fonts/README.md).
 - No model or API key is bundled; you supply both.
-- Ju6ix Legion 1.0 is an independent project. DeepSeek Harness is a separate
-  upstream project whose MIT-licensed code and architecture informed parts of
-  the Legion core; it is not this application's name or publisher.
+- Ju6ix Legion 1.0 is an independent project and is not endorsed by or
+  affiliated with any model provider.
 
 ## License
 
-MIT - see [LICENSE](LICENSE). Portions are derived from the MIT-licensed
-DeepSeek Harness project and other third-party components; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT - see [LICENSE](LICENSE). Portions adapt MIT-licensed third-party code;
+see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

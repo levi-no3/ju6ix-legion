@@ -6,8 +6,8 @@
  * without mutating their parents; lookups walk the stack from the most
  * recently pushed layer outwards.
  *
- * Ported from `@deepseek-ai/dsh-scope` (ScopeKey, ScopeLayer, ScopedLayers) for
- * the dependency-free Legion kernel.
+ * Adapted from MIT-licensed upstream code. See THIRD_PARTY_NOTICES.md for
+ * attribution.
  *
  * @module legion/kernel/scope
  */

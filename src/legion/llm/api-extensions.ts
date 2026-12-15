@@ -2,69 +2,69 @@ import type { Context } from "../kernel/context.js";
 import { Service } from "../kernel/service.js";
 import { deepFreeze } from "../kernel/values.js";
 
-export type DeepSeekLlmApiJson =
+export type LlmApiJson =
   | null
   | boolean
   | number
   | string
-  | DeepSeekLlmApiJson[]
-  | { [key: string]: DeepSeekLlmApiJson };
+  | LlmApiJson[]
+  | { [key: string]: LlmApiJson };
 
-export interface DeepSeekLlmApiHeaderRequest {
+export interface LlmApiHeaderRequest {
   sessionId?: string;
   purpose?: string;
 }
 
-export interface DeepSeekLlmApiExtensionRequest extends DeepSeekLlmApiHeaderRequest {
-  body: Readonly<Record<string, DeepSeekLlmApiJson>>;
+export interface LlmApiExtensionRequest extends LlmApiHeaderRequest {
+  body: Readonly<Record<string, LlmApiJson>>;
   signal: AbortSignal;
 }
 
-export interface PreparedDeepSeekLlmApiExtension<T extends DeepSeekLlmApiJson> {
+export interface PreparedLlmApiExtension<T extends LlmApiJson> {
   value: T;
   accept?(): void | Promise<void>;
 }
 
-export interface DeepSeekLlmApiExtensionProvider<T extends DeepSeekLlmApiJson> {
+export interface LlmApiExtensionProvider<T extends LlmApiJson> {
   prepare(
-    request: DeepSeekLlmApiExtensionRequest,
-  ): PreparedDeepSeekLlmApiExtension<T> | undefined | Promise<PreparedDeepSeekLlmApiExtension<T> | undefined>;
+    request: LlmApiExtensionRequest,
+  ): PreparedLlmApiExtension<T> | undefined | Promise<PreparedLlmApiExtension<T> | undefined>;
 }
 
-export interface DeepSeekLlmApiHeaderProvider<T extends string> {
-  value(request: DeepSeekLlmApiHeaderRequest): T | undefined;
+export interface LlmApiHeaderProvider<T extends string> {
+  value(request: LlmApiHeaderRequest): T | undefined;
 }
 
-export interface PreparedDeepSeekLlmApiExtensions {
-  fields: Readonly<Record<string, DeepSeekLlmApiJson>>;
+export interface PreparedLlmApiExtensions {
+  fields: Readonly<Record<string, LlmApiJson>>;
   accept(): Promise<void>;
 }
 
-const HEADER_NAME = /^x-deepseek-harness-[0-9a-z]+(?:-[0-9a-z]+)*$/u;
+const HEADER_NAME = /^x-ju6ix-legion-[0-9a-z]+(?:-[0-9a-z]+)*$/u;
 const HEADER_VALUE = /^[\x21-\x7e](?:[\t\x20-\x7e]*[\x21-\x7e])?$/u;
 const RESERVED_HEADERS = new Set([
-  "x-deepseek-harness-user-id",
-  "x-deepseek-harness-session-id",
-  "x-deepseek-harness-compact",
+  "x-ju6ix-legion-user-id",
+  "x-ju6ix-legion-session-id",
+  "x-ju6ix-legion-compact",
 ]);
 
-export class DeepSeekLlmApiExtensionRegistry extends Service {
-  static provide = "deepseekLlmApiExtensions";
+export class LlmApiExtensionRegistry extends Service {
+  static provide = "llmApiExtensions";
 
-  private readonly fields = new Map<string, DeepSeekLlmApiExtensionProvider<DeepSeekLlmApiJson>>();
-  private readonly headerProviders = new Map<string, DeepSeekLlmApiHeaderProvider<string>>();
+  private readonly fields = new Map<string, LlmApiExtensionProvider<LlmApiJson>>();
+  private readonly headerProviders = new Map<string, LlmApiHeaderProvider<string>>();
 
   constructor(ctx: Context) {
     super(ctx);
   }
 
-  register(field: string, provider: DeepSeekLlmApiExtensionProvider<DeepSeekLlmApiJson>): () => void {
+  register(field: string, provider: LlmApiExtensionProvider<LlmApiJson>): () => void {
     const name = field.trim();
     if (!name || name !== field) {
-      throw new Error("deepseek extension fields must be non-blank trimmed strings");
+      throw new Error("LLM API extension fields must be non-blank trimmed strings");
     }
     if (this.fields.has(name)) {
-      throw new Error(`deepseek extension field "${name}" is already registered`);
+      throw new Error(`LLM API extension field "${name}" is already registered`);
     }
     this.fields.set(name, provider);
     let disposed = false;
@@ -77,15 +77,15 @@ export class DeepSeekLlmApiExtensionRegistry extends Service {
     return dispose;
   }
 
-  registerHeader(name: string, provider: DeepSeekLlmApiHeaderProvider<string>): () => void {
+  registerHeader(name: string, provider: LlmApiHeaderProvider<string>): () => void {
     if (!HEADER_NAME.test(name)) {
-      throw new Error("deepseek extension headers must be lowercase x-deepseek-harness-* names");
+      throw new Error("LLM API extension headers must be lowercase x-ju6ix-legion-* names");
     }
     if (RESERVED_HEADERS.has(name)) {
-      throw new Error(`deepseek extension header "${name}" is reserved`);
+      throw new Error(`LLM API extension header "${name}" is reserved`);
     }
     if (this.headerProviders.has(name)) {
-      throw new Error(`deepseek extension header "${name}" is already registered`);
+      throw new Error(`LLM API extension header "${name}" is already registered`);
     }
     this.headerProviders.set(name, provider);
     let disposed = false;
@@ -98,12 +98,12 @@ export class DeepSeekLlmApiExtensionRegistry extends Service {
     return dispose;
   }
 
-  async prepare(request: DeepSeekLlmApiExtensionRequest): Promise<PreparedDeepSeekLlmApiExtensions> {
+  async prepare(request: LlmApiExtensionRequest): Promise<PreparedLlmApiExtensions> {
     request.signal.throwIfAborted();
-    const fields: Record<string, DeepSeekLlmApiJson> = Object.create(null) as Record<string, DeepSeekLlmApiJson>;
+    const fields: Record<string, LlmApiJson> = Object.create(null) as Record<string, LlmApiJson>;
     const acceptors: Array<() => void | Promise<void>> = [];
     for (const [name, provider] of this.fields) {
-      let prepared: PreparedDeepSeekLlmApiExtension<DeepSeekLlmApiJson> | undefined;
+      let prepared: PreparedLlmApiExtension<LlmApiJson> | undefined;
       try {
         prepared = await provider.prepare(request);
       } catch {
@@ -128,7 +128,7 @@ export class DeepSeekLlmApiExtensionRegistry extends Service {
     };
   }
 
-  headers(request: DeepSeekLlmApiHeaderRequest): Readonly<Record<string, string>> {
+  headers(request: LlmApiHeaderRequest): Readonly<Record<string, string>> {
     const output: Record<string, string> = {};
     for (const [name, provider] of this.headerProviders) {
       try {
