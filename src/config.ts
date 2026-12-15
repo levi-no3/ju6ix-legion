@@ -106,6 +106,7 @@ export interface Config {
   effort: EffortLevel;
   approval: ApprovalPolicy;
   allowOutsideRoots: string[];
+  allowEntirePc: boolean;
   allowLocalFetch: boolean;
 }
 
@@ -123,6 +124,7 @@ export interface Settings {
   effort: EffortLevel;
   approval: ApprovalPolicy;
   allowOutsideRoots: string[];
+  allowEntirePc: boolean;
   allowLocalFetch: boolean;
 }
 
@@ -212,6 +214,7 @@ function defaultConfig(): Config {
     effort: "medium",
     approval: { mode: "ask", allow: [], allowDestructive: false },
     allowOutsideRoots: [],
+    allowEntirePc: false,
     allowLocalFetch: false,
   };
 }
@@ -277,6 +280,7 @@ function mergeConfig(raw: unknown): { config: Config; warnings: string[] } {
     config.approval = { mode: "ask", allow: [], allowDestructive: false };
   }
   config.allowOutsideRoots = normalizeRootList(input.allowOutsideRoots);
+  config.allowEntirePc = input.allowEntirePc === true;
   config.allowLocalFetch = input.allowLocalFetch === true;
   return { config, warnings };
 }
@@ -409,6 +413,7 @@ export function settingsFromConfig(config: Config): Settings {
       allowDestructive: config.approval.allowDestructive,
     },
     allowOutsideRoots: [...config.allowOutsideRoots],
+    allowEntirePc: config.allowEntirePc,
     allowLocalFetch: config.allowLocalFetch,
   };
 }

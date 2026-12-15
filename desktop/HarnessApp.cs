@@ -14,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyTitle("Ju6ix Legion 1.0")]
 [assembly: System.Reflection.AssemblyProduct("Ju6ix Legion 1.0")]
 [assembly: System.Reflection.AssemblyDescription("Ju6ix Legion 1.0 desktop AI agent")]
-[assembly: System.Reflection.AssemblyVersion("1.0.3.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.3.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.4.0")]
 
 namespace HarnessDesktop
 {

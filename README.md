@@ -131,7 +131,9 @@ Legion executes commands on your machine. Treat model output as untrusted.
 - Shell environments are scrubbed of credential-shaped variables, and file
   tools stay inside the workspace unless extra roots are allowed. Add extra
   roots under **Settings → Allowed folders** in the web UI; changes apply to new
-  tool calls immediately.
+  tool calls immediately. **Settings → Entire PC** lifts the workspace boundary
+  for every drive; use it only when you intend to give Legion unrestricted
+  access to the machine. Credential paths still require explicit approval.
 
 Do not paste secrets into prompts, and only grant approvals you would perform
 yourself. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
@@ -140,7 +142,7 @@ yourself. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ```sh
 npm run typecheck   # TypeScript, no emit
-npm test            # build, then run all node:test suites (180 tests)
+npm test            # build, then run all node:test suites (183 tests)
 npm run build       # compile to dist/
 ```
 
@@ -169,6 +171,9 @@ full suite first.
   checkout without them falls back to the system font stack. See
   [web/fonts/README.md](web/fonts/README.md).
 - No model or API key is bundled; you supply both.
+- Ju6ix Legion 1.0 is an independent project. DeepSeek Harness is a separate
+  upstream project whose MIT-licensed code and architecture informed parts of
+  the Legion core; it is not this application's name or publisher.
 
 ## License
 

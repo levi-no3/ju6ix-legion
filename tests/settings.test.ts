@@ -67,14 +67,36 @@ test("settings API persists allowed folders and clears them", async (t) => {
   });
   assert.equal(access.outsideWorkspace, true);
 
+  const entirePc = await fetch(`${handle.url}api/settings`, {
+    method: "PUT",
+    headers: { "content-type": "application/json", "x-harness-token": token },
+    body: JSON.stringify({ allowEntirePc: true }),
+  });
+  assert.equal(entirePc.status, 200);
+  const entirePcPayload = (await entirePc.json()) as {
+    state: { allowEntirePc: boolean; allowOutsideRoots: string[] };
+  };
+  assert.equal(entirePcPayload.state.allowEntirePc, true);
+  const savedEntirePc = JSON.parse(await fs.readFile(configFile(), "utf8")) as {
+    allowEntirePc: boolean;
+  };
+  assert.equal(savedEntirePc.allowEntirePc, true);
+  const unrestricted = await resolveAccessPath(workspace, path.join(outside, "note.txt"), {
+    allowEntirePc: entirePcPayload.state.allowEntirePc,
+  });
+  assert.equal(unrestricted.outsideWorkspace, true);
+
   const clear = await fetch(`${handle.url}api/settings`, {
     method: "PUT",
     headers: { "content-type": "application/json", "x-harness-token": token },
-    body: JSON.stringify({ allowOutsideRoots: [] }),
+    body: JSON.stringify({ allowOutsideRoots: [], allowEntirePc: false }),
   });
   assert.equal(clear.status, 200);
-  const cleared = (await clear.json()) as { state: { allowOutsideRoots: string[] } };
+  const cleared = (await clear.json()) as {
+    state: { allowOutsideRoots: string[]; allowEntirePc: boolean };
+  };
   assert.deepEqual(cleared.state.allowOutsideRoots, []);
+  assert.equal(cleared.state.allowEntirePc, false);
 });
 
 test("image messages are rejected before a text-only session is mutated", async (t) => {

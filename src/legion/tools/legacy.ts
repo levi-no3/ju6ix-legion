@@ -8,6 +8,7 @@ export interface LegacyToolAdapterOptions {
   provider?: "ollama" | "openai" | "openrouter" | "sandbase" | "anthropic";
   model?: string;
   allowOutsideRoots?: string[];
+  allowEntirePc?: boolean;
   allowLocalFetch?: boolean;
 }
 
@@ -56,6 +57,7 @@ export class LegacyToolAdapter implements LegionTool {
       session,
       signal: ctx.signal,
       allowOutsideRoots: ctx.allowOutsideRoots ?? this.options.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc ?? this.options.allowEntirePc,
       allowLocalFetch: ctx.allowLocalFetch ?? this.options.allowLocalFetch,
       subagents: ctx.subagents,
     };

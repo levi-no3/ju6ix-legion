@@ -11,6 +11,7 @@ export interface LegionToolContext {
   cwd: string;
   signal: AbortSignal;
   allowOutsideRoots?: string[];
+  allowEntirePc?: boolean;
   allowLocalFetch?: boolean;
   sessions?: SessionStore;
   subagents?: SubagentService;

@@ -159,6 +159,7 @@ async function executeToolCall(
     session,
     signal: runtime.signal,
     allowOutsideRoots: [...runtime.settings.allowOutsideRoots, toolOutputDir(session.id)],
+    allowEntirePc: runtime.settings.allowEntirePc,
     allowLocalFetch: runtime.settings.allowLocalFetch,
     subagents: runtime.subagents,
   };
@@ -276,6 +277,7 @@ async function executeReadOnlyBatch(
     session,
     signal: runtime.signal,
     allowOutsideRoots: [...runtime.settings.allowOutsideRoots, toolOutputDir(session.id)],
+    allowEntirePc: runtime.settings.allowEntirePc,
     allowLocalFetch: runtime.settings.allowLocalFetch,
     subagents: runtime.subagents,
   };

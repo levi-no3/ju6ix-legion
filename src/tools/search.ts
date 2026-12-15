@@ -24,6 +24,7 @@ async function searchPathApproval(input: unknown, ctx: ToolContext): Promise<Too
     const rawPath = optionalString(args, "path") || ".";
     const access = await resolveAccessPath(ctx.cwd, rawPath, {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     if (!access.protected) return { required: false, scope: ctx.cwd };
     const directory = path.dirname(access.realPath);
@@ -61,6 +62,7 @@ export const globTool: Tool = {
     const pattern = requiredString(args, "pattern");
     const access = await resolveAccessPath(ctx.cwd, optionalString(args, "path") || ".", {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     const base = access.realPath;
     const maxResults = optionalInt(args, "max_results", 200, 1, 1000);
@@ -138,6 +140,7 @@ export const grepTool: Tool = {
     const pattern = requiredString(args, "pattern");
     const access = await resolveAccessPath(ctx.cwd, optionalString(args, "path") || ".", {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     const base = access.realPath;
     const include = optionalString(args, "include");

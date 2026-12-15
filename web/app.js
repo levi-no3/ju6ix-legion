@@ -71,6 +71,7 @@ const els = {
   browseWorkspace: $("browseWorkspace"),
   setAllowedFolders: $("setAllowedFolders"),
   setAllowedFolder: $("setAllowedFolder"),
+  setAllowEntirePc: $("setAllowEntirePc"),
   browseAllowedFolder: $("browseAllowedFolder"),
   addAllowedFolderButton: $("addAllowedFolderButton"),
   setContextWindow: $("setContextWindow"),
@@ -1562,6 +1563,7 @@ function openSettings() {
     : [];
   els.setAllowedFolder.value = "";
   renderSettingsAllowedFolders();
+  els.setAllowEntirePc.checked = Boolean(state.info.allowEntirePc);
   els.setAutoApprove.checked = Boolean(state.info.autoApprove);
   els.setMaxTokens.value = String(state.info.maxTokens || "");
   els.setTemperature.value = String(state.info.temperature ?? "");
@@ -1640,6 +1642,7 @@ async function saveSettings(event) {
     temperature: Number(els.setTemperature.value),
     autoApprove: els.setAutoApprove.checked,
     allowOutsideRoots: state.settingsAllowedFolders,
+    allowEntirePc: els.setAllowEntirePc.checked,
   };
   const apiKey = els.setApiKey.value.trim();
   if (apiKey) body.apiKey = apiKey;

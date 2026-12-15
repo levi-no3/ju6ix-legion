@@ -46,6 +46,34 @@ test("workspace paths reject escapes and allow explicit outside roots", async (t
   );
 });
 
+test("entire PC access bypasses the workspace boundary but keeps credential guards", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "ju6ix-paths-entire-root-"));
+  const outside = await fs.mkdtemp(path.join(os.tmpdir(), "ju6ix-paths-entire-outside-"));
+  t.after(async () => {
+    await fs.rm(root, { recursive: true, force: true });
+    await fs.rm(outside, { recursive: true, force: true });
+  });
+  const outsideFile = path.join(outside, "note.txt");
+  await fs.writeFile(outsideFile, "outside", "utf8");
+
+  const access = await resolveAccessPath(root, outsideFile, { allowEntirePc: true });
+  assert.equal(access.realPath, await fs.realpath(outsideFile));
+  assert.equal(access.outsideWorkspace, true);
+
+  const secret = path.join(os.homedir(), ".ssh", "id_rsa");
+  const guarded = await resolveAccessPath(root, secret, { allowEntirePc: true });
+  assert.equal(guarded.protected, true);
+
+  const ctx = {
+    cwd: root,
+    session: createSession("ollama", "test", root),
+    signal: new AbortController().signal,
+    allowEntirePc: true,
+  };
+  const result = await readFileTool.execute({ path: outsideFile }, ctx);
+  assert.match(result.content, /outside/);
+});
+
 test("display paths canonicalize aliased workspace roots", async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "ju6ix-paths-display-"));
   const linkParent = await fs.mkdtemp(path.join(os.tmpdir(), "ju6ix-paths-display-link-"));

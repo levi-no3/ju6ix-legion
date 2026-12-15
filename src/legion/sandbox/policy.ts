@@ -10,6 +10,7 @@ export interface SandboxPolicy {
   allowedExecutables?: string[];
   deniedExecutables?: string[];
   allowOutsideRoots?: string[];
+  allowEntirePc?: boolean;
   allowDestructive?: boolean;
   network?: NetworkPolicy;
   environmentAllowlist?: string[];
@@ -68,6 +69,7 @@ export class SandboxPolicyService extends Service {
     try {
       const access = await resolveAccessPath(cwd, input, {
         allowOutsideRoots: this.current.allowOutsideRoots,
+        allowEntirePc: this.current.allowEntirePc,
       });
       return {
         allowed: true,

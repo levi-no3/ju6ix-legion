@@ -13,6 +13,7 @@ import type {
 export interface RegistryExecutorOptions {
   cwd?: string;
   allowOutsideRoots?: string[];
+  allowEntirePc?: boolean;
   allowLocalFetch?: boolean;
   sessions?: SessionStore;
   subagents?: SubagentService;
@@ -52,6 +53,7 @@ export function createRegistryExecutor(
       cwd: options.cwd ?? context.session.header.cwd ?? process.cwd(),
       signal: context.signal,
       allowOutsideRoots: options.allowOutsideRoots,
+      allowEntirePc: options.allowEntirePc,
       allowLocalFetch: options.allowLocalFetch,
       sessions: options.sessions,
       subagents: options.subagents,

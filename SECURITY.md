@@ -21,7 +21,8 @@ Built-in mitigations:
   confirmation (`yes`), in the terminal and in the web interface.
 - Subprocess environments are scrubbed of credential-shaped variables.
 - File tools confine paths to the session workspace unless additional roots
-  are explicitly allowed.
+  are explicitly allowed. Enabling **Settings → Entire PC** lifts that boundary
+  for all drives; credential paths still require approval.
 - The runtime has zero third-party npm dependencies.
 
 No mitigation replaces your judgment: review approvals, avoid `yolo` mode with

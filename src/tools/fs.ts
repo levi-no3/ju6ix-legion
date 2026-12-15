@@ -28,6 +28,7 @@ async function pathApproval(
     const rawPath = optionalString(args, "path") || ".";
     const access = await resolveAccessPath(ctx.cwd, rawPath, {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     if (!requiredForWrite && !access.protected) return { required: false, scope: ctx.cwd };
     const directory = path.dirname(access.realPath);
@@ -89,6 +90,7 @@ export const readFileTool: Tool = {
     const args = asObject(input);
     const access = await resolveAccessPath(ctx.cwd, requiredString(args, "path"), {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     const file = access.realPath;
     const text = await readTextFile(file);
@@ -150,6 +152,7 @@ export const writeFileTool: Tool = {
     const args = asObject(input);
     const access = await resolveAccessPath(ctx.cwd, requiredString(args, "path"), {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     const file = access.realPath;
     const content = stringAllowEmpty(args, "content");
@@ -202,6 +205,7 @@ export const editFileTool: Tool = {
     const args = asObject(input);
     const access = await resolveAccessPath(ctx.cwd, requiredString(args, "path"), {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     const file = access.realPath;
     const oldString = requiredString(args, "old_string");
@@ -333,6 +337,7 @@ export const listDirTool: Tool = {
     const args = asObject(input);
     const access = await resolveAccessPath(ctx.cwd, optionalString(args, "path") || ".", {
       allowOutsideRoots: ctx.allowOutsideRoots,
+      allowEntirePc: ctx.allowEntirePc,
     });
     const base = access.realPath;
     const depth = optionalInt(args, "depth", 2, 1, 6);

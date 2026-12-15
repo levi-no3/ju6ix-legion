@@ -90,6 +90,7 @@ export interface ToolContext {
   session: SessionData;
   signal: AbortSignal;
   allowOutsideRoots?: string[];
+  allowEntirePc?: boolean;
   allowLocalFetch?: boolean;
   subagents?: SubagentService;
 }

@@ -57,6 +57,7 @@ function statePayload(context: WebContext): Record<string, unknown> {
     approval: config.approval,
     autoApprove: config.approval.mode === "yolo",
     allowOutsideRoots: config.allowOutsideRoots,
+    allowEntirePc: config.allowEntirePc,
     allowLocalFetch: config.allowLocalFetch,
     providers,
   };
@@ -121,6 +122,7 @@ async function updateSettings(
     };
   }
   if (typeof body.allowLocalFetch === "boolean") config.allowLocalFetch = body.allowLocalFetch;
+  if (typeof body.allowEntirePc === "boolean") config.allowEntirePc = body.allowEntirePc;
   if (body.allowOutsideRoots !== undefined) {
     if (!Array.isArray(body.allowOutsideRoots)) throw new HttpError(400, "allowOutsideRoots must be an array.");
     if (body.allowOutsideRoots.length > MAX_ALLOWED_ROOTS) {

@@ -31,7 +31,8 @@ const settings: Settings = {
   effort: "medium",
   approval: { mode: "ask", allow: [], allowDestructive: false },
   allowOutsideRoots: [],
-    allowLocalFetch: false,
+  allowEntirePc: false,
+  allowLocalFetch: false,
 };
 
 class NoopUi implements Ui {

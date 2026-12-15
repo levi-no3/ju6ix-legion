@@ -134,6 +134,7 @@ export function createLspTool(service: LspService): LegionTool {
       const requested = requiredString(args, "path");
       const access = await resolveAccessPath(ctx.cwd, requested, {
         allowOutsideRoots: ctx.allowOutsideRoots,
+        allowEntirePc: ctx.allowEntirePc,
       });
       if (access.protected) {
         throw new InputError("Refusing to access a protected credential path.");

@@ -5,6 +5,7 @@ import { InputError } from "./input.js";
 
 export interface PathAccessOptions {
   allowOutsideRoots?: string[];
+  allowEntirePc?: boolean;
 }
 
 export interface PathAccess {
@@ -168,10 +169,12 @@ export async function resolveAccessPath(
     const root = await canonicalRoot(path.isAbsolute(raw) ? raw : path.resolve(cwd, raw));
     if (!roots.some((existing) => comparisonPath(existing) === comparisonPath(root))) roots.push(root);
   }
-  const allowedRoot = roots.find((root) => isWithin(realPath, root));
+  const allowedRoot = options.allowEntirePc
+    ? path.parse(realPath).root || workspaceRoot
+    : roots.find((root) => isWithin(realPath, root));
   if (!allowedRoot) {
     throw new InputError(
-      `Path is outside the allowed workspace boundary: ${input}. Add the folder under Settings > Allowed folders, or add it to allowOutsideRoots in config.json, to permit it.`,
+      `Path is outside the allowed workspace boundary: ${input}. Add the folder under Settings > Allowed folders, enable Settings > Entire PC, or add it to allowOutsideRoots in config.json, to permit it.`,
     );
   }
   const outsideWorkspace = !isWithin(realPath, workspaceRoot);

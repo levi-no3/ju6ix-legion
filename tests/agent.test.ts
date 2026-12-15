@@ -88,6 +88,7 @@ function settings(overrides: Partial<Settings> = {}): Settings {
     effort: "medium",
     approval: { mode: "ask", allow: [], allowDestructive: false },
     allowOutsideRoots: [],
+    allowEntirePc: false,
     allowLocalFetch: false,
     ...overrides,
   };

@@ -175,6 +175,7 @@ export const shellTool: Tool = {
       try {
         const access = await resolveAccessPath(ctx.cwd, cwdArg, {
           allowOutsideRoots: ctx.allowOutsideRoots,
+          allowEntirePc: ctx.allowEntirePc,
         });
         if (access.protected) {
           force = true;
@@ -204,6 +205,7 @@ export const shellTool: Tool = {
       ? (
           await resolveAccessPath(ctx.cwd, cwdArg, {
             allowOutsideRoots: ctx.allowOutsideRoots,
+            allowEntirePc: ctx.allowEntirePc,
           })
         ).realPath
       : ctx.cwd;

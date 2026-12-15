@@ -57,6 +57,29 @@ test("provider model lists migrate and preserve the selected model", async (t) =
   assert.equal(loaded.config.providers.openai.model, "model-b");
 });
 
+test("entire PC access defaults off and can be enabled in config", async (t) => {
+  const home = await mkdtemp(path.join(os.tmpdir(), "ju6ix-config-entire-pc-"));
+  const previousHome = process.env.JU6IX_HOME;
+  process.env.JU6IX_HOME = home;
+  t.after(async () => {
+    if (previousHome === undefined) delete process.env.JU6IX_HOME;
+    else process.env.JU6IX_HOME = previousHome;
+    await rm(home, { recursive: true, force: true });
+  });
+
+  await writeFile(path.join(home, "config.json"), JSON.stringify({ provider: "openai" }), "utf8");
+  let loaded = await loadConfig();
+  assert.equal(loaded.config.allowEntirePc, false);
+
+  await writeFile(
+    path.join(home, "config.json"),
+    JSON.stringify({ provider: "openai", allowEntirePc: true }),
+    "utf8",
+  );
+  loaded = await loadConfig();
+  assert.equal(loaded.config.allowEntirePc, true);
+});
+
 test("legacy autoApprove=true migrates to yolo with a warning", async (t) => {
   const home = await mkdtemp(path.join(os.tmpdir(), "ju6ix-config-legacy-"));
   process.env.JU6IX_HOME = home;

@@ -3,11 +3,13 @@
 Ju6ix Legion 1.0 is released under the MIT License (see `LICENSE`). It also
 incorporates or derives from the following projects and assets.
 
-## DeepSeek Harness
+## DeepSeek Harness (upstream packages)
 
-Parts of the Legion core are ported from, or based on the architecture of, the
-DeepSeek Harness packages (`@deepseek-ai/dsh-*`) and reimplemented for this
-dependency-free codebase.
+Ju6ix Legion 1.0 is an independent project. Parts of the Legion core are ported
+from, or based on the architecture of, the DeepSeek Harness packages
+(`@deepseek-ai/dsh-*`) and reimplemented for this dependency-free codebase. The
+name "DeepSeek Harness" below identifies those upstream packages only; it is
+not the name of this application.
 
 ```
 MIT License
