@@ -54,6 +54,11 @@ try {
     Invoke-Robocopy (Join-Path $root 'dist') (Join-Path $appDir 'dist')
     Invoke-Robocopy (Join-Path $root 'web') (Join-Path $appDir 'web')
 
+    # GPT-2 local worker (weights are downloaded on first use if missing).
+    $gpt2Dir = Join-Path $appDir 'gpt2'
+    New-Item -ItemType Directory -Path $gpt2Dir -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $root 'gpt2\worker.py') -Destination $gpt2Dir -Force
+
     $appPackage = [ordered]@{
         private = $true
         name = 'ju6ix-legion'

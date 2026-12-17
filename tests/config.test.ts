@@ -121,6 +121,25 @@ test("OpenRouter ships a free-model roster and resolves its environment key", as
   assert.equal(resolveApiKey("openrouter", profile), "test-openrouter-key");
 });
 
+test("GPT-2 ships as a local provider with a 2048-token profile window", async (t) => {
+  const home = await mkdtemp(path.join(os.tmpdir(), "ju6ix-config-gpt2-"));
+  const previousHome = process.env.JU6IX_HOME;
+  process.env.JU6IX_HOME = home;
+  t.after(async () => {
+    if (previousHome === undefined) delete process.env.JU6IX_HOME;
+    else process.env.JU6IX_HOME = previousHome;
+    await rm(home, { recursive: true, force: true });
+  });
+
+  const loaded = await loadConfig();
+  const profile = loaded.config.providers.gpt2;
+  assert.equal(profile.model, "gpt2");
+  assert.deepEqual(profile.models, ["gpt2"]);
+  assert.equal(profile.contextWindow, 2048);
+  assert.equal(isProviderName("gpt2"), true);
+  assert.equal(resolveApiKey("gpt2", profile), "");
+});
+
 test("model lists are trimmed, deduplicated, and bounded", () => {
   assert.deepEqual(normalizeModelList([" a ", "a", "", "b", "  "], "fallback"), ["fallback", "a", "b"]);
   assert.deepEqual(normalizeModelList("not-an-array", "fallback"), ["fallback"]);

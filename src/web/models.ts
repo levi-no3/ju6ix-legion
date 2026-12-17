@@ -12,6 +12,7 @@ export interface ModelOption {
 
 const GROUP_NAMES: Record<ProviderName, string> = {
   ollama: "Local · Ollama",
+  gpt2: "Local · GPT-2",
   openai: "OpenAI-compatible",
   openrouter: "OpenRouter · Free",
   sandbase: "Sandbase (DeepSeek)",
@@ -52,6 +53,11 @@ export async function getModelOptions(config: Config): Promise<ModelOption[]> {
     const profile = config.providers[provider];
     for (const model of profile.models ?? [profile.model]) add(provider, model);
     add(provider, profile.model);
+  }
+
+  // GPT-2 is text-only; surface that in the picker like other text-only models.
+  for (const option of options) {
+    if (option.provider === "gpt2") option.supportsImages = false;
   }
 
   try {

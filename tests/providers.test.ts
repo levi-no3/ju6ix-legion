@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { clampMaxTokens } from "../src/config.js";
 import { toAnthropicMessages } from "../src/providers/anthropic.js";
 import { parseModelImageSupport } from "../src/providers/capabilities.js";
@@ -130,6 +132,57 @@ test("image attachments are encoded for each provider", () => {
   const ollama = toOllamaMessages("system", messages) as Array<Record<string, any>>;
   assert.deepEqual(ollama[1].images, ["aGVsbG8="]);
   assert.equal(ollama[1].content, "look");
+});
+
+test("GPT-2 prompt flattens chat history and omits images", async () => {
+  const { toGpt2Prompt } = await import("../src/providers/gpt2.js");
+  const prompt = toGpt2Prompt("You are helpful.", [
+    { role: "user", content: "Hello" },
+    { role: "assistant", content: "Hi there" },
+    {
+      role: "user",
+      content: "Look at this",
+      images: [{ mimeType: "image/png", data: "aGVsbG8=", name: "shot.png" }],
+    },
+    { role: "tool", toolCallId: "call_1", name: "read_file", content: "file contents" },
+  ]);
+  assert.match(prompt, /^You are helpful\./);
+  assert.match(prompt, /Hello/);
+  assert.match(prompt, /Hi there/);
+  assert.match(prompt, /Look at this/);
+  assert.match(prompt, /Image omitted: shot\.png/);
+  assert.doesNotMatch(prompt, /aGVsbG8=/);
+  assert.doesNotMatch(prompt, /file contents/);
+});
+
+test("GPT-2 model dir resolution falls back to the repo id when the local path is missing", async () => {
+  const { modelDirFor } = await import("../src/providers/gpt2.js");
+  const original = process.env.GPT2_MODEL_DIR;
+  try {
+    // Installed app ships worker.py without the model weights: the
+    // absolute path does not exist, so it must not be passed through
+    // (transformers would reject it as an invalid repo id).
+    const bogus = "C:\\Users\\someone\\AppData\\Local\\Programs\\Ju6ix Legion 1.0\\app\\gpt2\\model";
+    process.env.GPT2_MODEL_DIR = bogus;
+    const fallback = modelDirFor("");
+    assert.notEqual(fallback, bogus);
+    // Either the bundled repo model (when present) or the Hub repo id.
+    assert.ok(fallback === "gpt2" || existsSync(path.join(fallback, "config.json")));
+
+    // An explicit bare repo id is honoured.
+    process.env.GPT2_MODEL_DIR = "openai-community/gpt2";
+    assert.equal(modelDirFor(""), "openai-community/gpt2");
+
+    // An existing local model dir (with config.json) is honoured.
+    const repoModel = path.join(process.cwd(), "gpt2", "model");
+    if (existsSync(path.join(repoModel, "config.json"))) {
+      process.env.GPT2_MODEL_DIR = repoModel;
+      assert.equal(modelDirFor(""), repoModel);
+    }
+  } finally {
+    if (original === undefined) delete process.env.GPT2_MODEL_DIR;
+    else process.env.GPT2_MODEL_DIR = original;
+  }
 });
 
 test("model image support is parsed from OpenAI-compatible metadata", () => {

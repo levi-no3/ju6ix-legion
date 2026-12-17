@@ -5,7 +5,7 @@ import type { LegionTool, LegionToolContext, LegionToolApproval, ToolRegistry } 
 
 export interface LegacyToolAdapterOptions {
   cwd?: string;
-  provider?: "ollama" | "openai" | "openrouter" | "sandbase" | "anthropic";
+  provider?: "ollama" | "gpt2" | "openai" | "openrouter" | "sandbase" | "anthropic";
   model?: string;
   allowOutsideRoots?: string[];
   allowEntirePc?: boolean;

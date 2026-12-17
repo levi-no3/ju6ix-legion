@@ -26,6 +26,9 @@ FIX-PROMPT.md
 desktop/*.exe
 desktop/*.pdb
 
+# Local GPT-2 model weights (downloaded, ~550 MB)
+gpt2/model/
+
 # Portable release archives
 release/
 

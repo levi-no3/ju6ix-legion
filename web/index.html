@@ -21,35 +21,61 @@
           <span class="brand-mark">
             <img class="brand-icon" src="/brand-icon.png" alt="">
           </span>
-          <span class="brand-text">Ju6ix Legion 1.0</span>
+          <span class="brand-text">Ju6ix Legion <span class="brand-edition">1.0</span></span>
         </button>
-        <button class="icon-btn sidebar-collapse" id="collapseButton" type="button" aria-label="Collapse sidebar">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="sidebar-head-actions">
+          <button class="icon-btn" id="paletteButton" type="button" aria-label="Open command palette" title="Command palette — Ctrl K">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.6" stroke="currentColor" stroke-width="1.7"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn sidebar-collapse" id="collapseButton" type="button" aria-label="Collapse sidebar" title="Collapse sidebar — Ctrl B">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-tools">
+        <label class="sidebar-search" for="sessionSearch">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="sessionSearch" type="search" placeholder="Search chats" autocomplete="off" spellcheck="false" aria-label="Search chats">
+          <kbd>Ctrl F</kbd>
+        </label>
+
+        <button class="new-chat" id="newChatButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>New chat</span>
+          <kbd>Ctrl ⇧ K</kbd>
         </button>
       </div>
 
-      <button class="new-chat" id="newChatButton" type="button">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span>New chat</span>
-        <kbd>Ctrl K</kbd>
-      </button>
-
       <div class="sidebar-scroll">
-        <div class="section-heading">Chats</div>
+        <div class="sidebar-section-head">
+          <span>Chats</span>
+          <span class="session-count" id="sessionCount"></span>
+        </div>
         <nav class="session-list" id="sessionList" aria-label="Chats"></nav>
       </div>
 
       <div class="sidebar-foot">
-        <button class="side-action" id="workspaceButton" type="button" title="Change workspace">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3l2 2h7a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          <span class="side-action-text" id="workspaceLabel">Workspace</span>
-          <svg class="side-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <button class="workspace-card" id="workspaceButton" type="button" title="Change workspace">
+          <span class="workspace-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3l2 2h7a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="workspace-copy">
+            <span class="workspace-kicker">Workspace</span>
+            <span class="workspace-path" id="workspaceLabel">Workspace</span>
+          </span>
+          <svg class="workspace-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <button class="side-action" id="settingsButton" type="button">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 15.25A3.25 3.25 0 1 0 12 8.75a3.25 3.25 0 0 0 0 6.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M19 13.2v-2.4l-1.8-.6a5.5 5.5 0 0 0-.6-1.4l.8-1.8-1.7-1.7-1.8.8a5.5 5.5 0 0 0-1.4-.6L12 3.7H9.6l-.6 1.8a5.5 5.5 0 0 0-1.4.6l-1.8-.8L4.1 7l.8 1.8a5.5 5.5 0 0 0-.6 1.4l-1.8.6v2.4l1.8.6c.14.5.34.96.6 1.4l-.8 1.8 1.7 1.7 1.8-.8c.44.26.9.46 1.4.6l.6 1.8H12l.6-1.8c.5-.14.96-.34 1.4-.6l1.8.8 1.7-1.7-.8-1.8c.26-.44.46-.9.6-1.4l1.8-.6Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
           <span class="side-action-text">Settings</span>
+          <kbd class="side-action-kbd">Ctrl ,</kbd>
         </button>
-        <div class="sidebar-version" id="sidebarVersion"></div>
+        <div class="sidebar-status">
+          <span class="server-dot" id="serverDot"></span>
+          <span id="serverStatusLabel">Connecting…</span>
+          <span class="sidebar-version" id="sidebarVersion"></span>
+        </div>
       </div>
     </aside>
 
@@ -60,8 +86,17 @@
         <button class="icon-btn mobile-menu" id="menuButton" type="button" aria-label="Open sidebar">
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
-        <div class="topbar-title" id="topbarTitle">New chat</div>
+        <div class="topbar-title-wrap">
+          <div class="topbar-kicker">
+            <span class="pulse-dot" id="sessionPulse"></span>
+            <span class="topbar-context" id="topbarContext">Ready</span>
+          </div>
+          <div class="topbar-title" id="topbarTitle">New chat</div>
+        </div>
         <div class="topbar-actions">
+          <button class="icon-btn topbar-tool" id="topbarPaletteButton" type="button" aria-label="Open command palette" title="Command palette — Ctrl K">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.6" stroke="currentColor" stroke-width="1.7"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
           <button class="agents-pill" id="agentsButton" type="button" aria-haspopup="menu" aria-expanded="false" hidden>
             <span class="agents-dot"></span>
             <span id="agentsLabel">1 active</span>
@@ -79,6 +114,9 @@
           <button class="icon-btn auto-approve-button" id="autoApproveButton" type="button" aria-label="Toggle auto-approve all calls" aria-pressed="false" title="Auto-approve all calls: off">
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 20 7v5.4c0 4.2-2.9 7.1-8 8.1-5.1-1-8-3.9-8-8.1V7l8-3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m8.5 12 2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
+          <button class="icon-btn inspector-toggle" id="inspectorButton" type="button" aria-label="Toggle inspector" aria-pressed="false" title="Toggle inspector — Ctrl ⇧ I">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M14.5 4.5v15M17.2 8.2h.01M17.2 11.5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
           <button class="icon-btn" id="themeButton" type="button" aria-label="Toggle theme"></button>
           <div class="model-menu" id="modelMenu" hidden></div>
           <div class="agents-menu" id="agentsMenu" hidden></div>
@@ -93,44 +131,118 @@
       <div class="scroll-area" id="scrollArea">
         <section class="welcome" id="welcome">
           <div class="welcome-inner">
-            <div class="welcome-mark">
-              <img class="brand-icon" src="/brand-icon.png" alt="">
+            <div class="welcome-hero">
+              <div class="welcome-intro">
+                <div class="welcome-mark">
+                  <img class="brand-icon" src="/brand-icon.png" alt="">
+                </div>
+                <div class="welcome-eyebrow">Ju6ix Legion · local command deck</div>
+                <h1>What are we <span class="gradient-word">building?</span></h1>
+                <p class="welcome-copy">Let's get started.</p>
+                <div class="welcome-note">
+                  <span class="welcome-note-dot"></span>
+                  Runs locally. Every write and command waits for your approval.
+                </div>
+              </div>
+              <div class="welcome-stats">
+                <button class="stat-card" id="welcomeWorkspaceCard" type="button" title="Change workspace">
+                  <span class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3l2 2h7a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="stat-copy">
+                    <span class="stat-label">Workspace</span>
+                    <code class="stat-value" id="welcomeCwd">…</code>
+                    <span class="stat-hint">Click to switch folders</span>
+                  </span>
+                </button>
+                <button class="stat-card" id="welcomeModelCard" type="button" title="Switch model">
+                  <span class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 20 7v5.4c0 4.2-2.9 7.1-8 8.1-5.1-1-8-3.9-8-8.1V7l8-3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m8.5 12 2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="stat-copy">
+                    <span class="stat-label">Model</span>
+                    <span class="stat-value" id="welcomeModel">Loading…</span>
+                    <span class="stat-hint" id="welcomeProvider">provider · effort</span>
+                  </span>
+                </button>
+                <button class="stat-card" id="welcomeAccessCard" type="button" title="Review permissions">
+                  <span class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="stat-copy">
+                    <span class="stat-label">Access</span>
+                    <span class="stat-value" id="welcomeAccess">Workspace only</span>
+                    <span class="stat-hint" id="welcomeAccessHint">Permissions</span>
+                  </span>
+                </button>
+              </div>
             </div>
-            <div class="welcome-eyebrow">Ju6ix Legion 1.0</div>
-            <h1>What are we building?</h1>
-            <p class="welcome-copy">Let's get started.</p>
+
+            <div class="welcome-section-head">
+              <span>Start something</span>
+              <span class="welcome-hint">or press <kbd>Ctrl</kbd> <kbd>K</kbd> for commands</span>
+            </div>
+
             <div class="suggestions" id="suggestions">
               <button class="suggestion" data-prompt="Take a look at this project and explain its architecture to me.">
                 <span class="suggestion-icon">
                   <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 6.5 9 9.5l-4.5 3 4.5 3M20 18H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <span class="suggestion-copy"><strong>Explain this project</strong><span>Map the architecture and key files</span></span>
+                <span class="suggestion-arrow">↗</span>
               </button>
               <button class="suggestion" data-prompt="Find and fix the failing tests in this project. Start by running the test suite.">
                 <span class="suggestion-icon">
                   <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 20 7v5.4c0 4.2-2.9 7.1-8 8.1-5.1-1-8-3.9-8-8.1V7l8-3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <span class="suggestion-copy"><strong>Fix a failure</strong><span>Run tests, diagnose, make a patch</span></span>
+                <span class="suggestion-arrow">↗</span>
               </button>
               <button class="suggestion" data-prompt="Review the uncommitted changes in this repository and tell me what could break.">
                 <span class="suggestion-icon">
                   <svg viewBox="0 0 24 24" fill="none"><path d="M6 3.8h8.5L19 8.3v11.9H6V3.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 4v4.5h4.5M9 13h6M9 16.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                 </span>
                 <span class="suggestion-copy"><strong>Review my changes</strong><span>Spot bugs and risky edits</span></span>
+                <span class="suggestion-arrow">↗</span>
               </button>
               <button class="suggestion" data-prompt="Help me automate a repetitive task on this PC using PowerShell.">
                 <span class="suggestion-icon">
                   <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v3M12 17.5v3M4.9 7l2.1 2.1M17 14.9l2.1 2.1M3.5 12h3M17.5 12h3M4.9 17l2.1-2.1M17 9.1 19.1 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.5"/></svg>
                 </span>
                 <span class="suggestion-copy"><strong>Automate something</strong><span>Script a task with PowerShell</span></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion" data-prompt="Run the full test suite, bump the patch version, build the project, and prepare a release.">
+                <span class="suggestion-icon">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 20 7v5.4c0 4.2-2.9 7.1-8 8.1-5.1-1-8-3.9-8-8.1V7l8-3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m8 12 2.5-2.5L13 12l-2.5 2.5L8 12Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="suggestion-copy"><strong>Ship a release</strong><span>Test, version, build, and ship</span></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion" data-prompt="Audit this project for security risks and list the highest-impact fixes first.">
+                <span class="suggestion-icon">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M6 3.8h8.5L19 8.3v11.9H6V3.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 4v4.5h4.5M9.5 12.5h5M9.5 16h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </span>
+                <span class="suggestion-copy"><strong>Audit security</strong><span>Find risks and rank the fixes</span></span>
+                <span class="suggestion-arrow">↗</span>
               </button>
             </div>
-            <div class="welcome-workspace">Working in <code id="welcomeCwd">…</code></div>
+
+            <div class="welcome-footer">
+              <span><span class="status-spark"></span> Local server</span>
+              <span id="welcomeVersion">Ju6ix Legion</span>
+              <span>Model output can be wrong. Verify important changes.</span>
+            </div>
           </div>
         </section>
 
         <div class="thread" id="thread"></div>
       </div>
+
+      <button class="scroll-bottom" id="scrollBottomButton" type="button" hidden title="Scroll to latest">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Latest</span>
+      </button>
 
       <div class="composer-region">
         <form class="composer" id="composer" autocomplete="off">
@@ -149,6 +261,7 @@
                 <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
               </div>
               <div class="composer-actions">
+                <span class="composer-send-hint">Enter to send</span>
                 <button class="stop-button" id="stopButton" type="button" hidden aria-label="Stop generating">
                   <span></span>
                 </button>
@@ -157,15 +270,121 @@
                 </button>
               </div>
             </div>
+            <div class="composer-foot">
+              <span class="composer-mode"><span class="mode-dot"></span><span id="composerModel">Select model</span></span>
+              <span class="composer-shortcut"><kbd>Ctrl</kbd><kbd>K</kbd> commands</span>
+              <span class="token-badge" id="tokenBadge" hidden title="Estimated tokens in this session">0 tokens</span>
+            </div>
           </div>
         </form>
-        <div class="disclaimer">Ju6ix Legion 1.0 can read files and run commands on this PC after you approve them.</div>
+        <div class="disclaimer">Ju6ix Legion runs locally. File changes and shell commands require your approval unless auto-approve is on.</div>
       </div>
-      <div class="token-badge" id="tokenBadge" hidden title="Estimated tokens in this session">0 tokens</div>
     </main>
+
+    <aside class="inspector" id="inspector" aria-label="Session inspector" hidden>
+      <div class="inspector-head">
+        <div>
+          <div class="inspector-eyebrow">Live session</div>
+          <h2>Inspector</h2>
+        </div>
+        <button class="icon-btn" id="inspectorClose" type="button" aria-label="Close inspector">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="inspector-scroll">
+        <section class="inspect-section">
+          <div class="inspect-section-head">
+            <span>Session</span>
+            <button class="inspect-mini" id="copySessionId" type="button">Copy ID</button>
+          </div>
+          <div class="inspect-session-title" id="inspectTitle">New chat</div>
+          <div class="inspect-session-id" id="inspectSessionId">Not started</div>
+          <div class="inspect-kv"><span>Status</span><span id="inspectStatus">Ready</span></div>
+          <div class="inspect-kv"><span>Provider</span><span id="inspectProvider">—</span></div>
+          <div class="inspect-kv"><span>Effort</span><span id="inspectEffort">—</span></div>
+        </section>
+
+        <section class="inspect-section">
+          <div class="inspect-section-head">
+            <span>Workspace</span>
+            <button class="inspect-mini" id="inspectChangeWorkspace" type="button">Change</button>
+          </div>
+          <div class="inspect-path" id="inspectWorkspace">—</div>
+          <div class="inspect-access" id="inspectAccess">Workspace only</div>
+        </section>
+
+        <section class="inspect-section">
+          <div class="inspect-section-head">
+            <span>Context</span>
+            <span class="inspect-count" id="inspectTokensPct">0%</span>
+          </div>
+          <div class="inspect-meter"><span id="inspectTokenBar"></span></div>
+          <div class="inspect-kv"><span>Estimated</span><span id="inspectTokens">0 tokens</span></div>
+          <div class="inspect-kv"><span>Window</span><span id="inspectWindow">—</span></div>
+        </section>
+
+        <section class="inspect-section">
+          <div class="inspect-section-head">
+            <span>Plan</span>
+            <span class="inspect-count" id="inspectPlanCount">0</span>
+          </div>
+          <div class="inspect-list" id="inspectPlan"><div class="inspect-empty">No plan yet.</div></div>
+        </section>
+
+        <section class="inspect-section">
+          <div class="inspect-section-head">
+            <span>Subagents</span>
+            <span class="inspect-count" id="inspectAgentCount">0</span>
+          </div>
+          <div class="inspect-list" id="inspectAgents"><div class="inspect-empty">None deployed.</div></div>
+        </section>
+
+        <section class="inspect-section">
+          <div class="inspect-section-head"><span>Recent tools</span></div>
+          <div class="inspect-list" id="inspectActivity"><div class="inspect-empty">No tool calls yet.</div></div>
+        </section>
+
+        <section class="inspect-section">
+          <div class="inspect-section-head"><span>Actions</span></div>
+          <div class="inspect-actions">
+            <button class="inspect-action" id="copyChatButton" type="button">Copy chat</button>
+            <button class="inspect-action" id="exportChatButton" type="button">Export .md</button>
+            <button class="inspect-action" id="inspectorSettingsButton" type="button">Settings</button>
+            <button class="inspect-action" id="inspectorNewChatButton" type="button">New chat</button>
+          </div>
+        </section>
+
+        <section class="inspect-section inspect-shortcuts">
+          <div class="inspect-section-head"><span>Shortcuts</span></div>
+          <div class="shortcut-list">
+            <div><span>Command palette</span><kbd>Ctrl K</kbd></div>
+            <div><span>New chat</span><kbd>Ctrl ⇧ K</kbd></div>
+            <div><span>Toggle sidebar</span><kbd>Ctrl B</kbd></div>
+            <div><span>Toggle inspector</span><kbd>Ctrl ⇧ I</kbd></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+    <div class="inspector-scrim" id="inspectorScrim" hidden></div>
   </div>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="modal-layer palette-layer" id="paletteLayer" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-search">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" stroke="currentColor" stroke-width="1.7"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="paletteInput" type="text" placeholder="Search commands, chats, and models…" autocomplete="off" spellcheck="false" aria-label="Search commands">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="palette-results" id="paletteResults"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> run</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-layer" id="settingsLayer" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -185,6 +404,7 @@
             <span>Provider</span>
             <select id="setProvider">
               <option value="ollama">Ollama (local)</option>
+              <option value="gpt2">GPT-2 (local)</option>
               <option value="openai">OpenAI-compatible</option>
               <option value="openrouter">OpenRouter (free models)</option>
               <option value="sandbase">Sandbase (DeepSeek)</option>

@@ -356,8 +356,11 @@ export async function runTurn(
   const availableTools = TOOLS.filter((tool) => {
     if (runtime.allowedTools && !runtime.allowedTools.has(tool.name)) return false;
     if (!runtime.subagents && SUBAGENT_TOOL_NAMES.has(tool.name)) return false;
+    // GPT-2 is a plain completion model: it cannot call tools, so chat only.
+    if (runtime.settings.provider === "gpt2") return false;
     return true;
   });
+  const isGpt2 = runtime.settings.provider === "gpt2";
   const schemas = availableTools.map((tool) => ({
     name: tool.name,
     description: tool.description,
@@ -380,11 +383,13 @@ export async function runTurn(
 
     const system =
       runtime.systemPrompt ??
-      buildSystemPrompt({
-        cwd: runtime.cwd,
-        settings: runtime.settings,
-        subagentsEnabled: Boolean(runtime.subagents),
-      });
+      (isGpt2
+        ? "You are GPT-2, a local text completion model. Continue the conversation naturally."
+        : buildSystemPrompt({
+            cwd: runtime.cwd,
+            settings: runtime.settings,
+            subagentsEnabled: Boolean(runtime.subagents),
+          }));
     const messages = prepareContext(session.messages, {
       system,
       tools: schemas,

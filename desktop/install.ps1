@@ -115,6 +115,12 @@ Write-Host 'Copying application files...'
 Invoke-Robocopy (Join-Path $root 'dist') (Join-Path $appDir 'dist')
 Invoke-Robocopy (Join-Path $root 'web') (Join-Path $appDir 'web')
 
+# GPT-2 local worker (model weights stay in the repo's gpt2/model folder;
+# the worker falls back to the "gpt2" Hugging Face download if missing).
+$gpt2Dir = Join-Path $appDir 'gpt2'
+New-Item -ItemType Directory -Path $gpt2Dir -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $root 'gpt2\worker.py') -Destination $gpt2Dir -Force
+
 $package = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
 $appPackage = [ordered]@{
     private = $true

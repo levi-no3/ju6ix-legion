@@ -13,6 +13,7 @@ export interface ProviderProfile {
 
 export function maxOutputTokensForModel(model: string): number {
   const value = model.toLowerCase();
+  if (value === "gpt2") return 256;
   if (/(?:^|[/_-])o[134](?:$|[-_.])/.test(value) || /o[134]-/.test(value)) return 65_536;
   if (/gpt-4\.1|gpt-4o|gpt-4-turbo|gpt-4-1106|gpt-4-0125/.test(value)) return 16_384;
   if (/claude-(?:3-5|3-7|sonnet-4|opus-4)/.test(value)) return 16_384;
@@ -128,7 +129,7 @@ export interface Settings {
   allowLocalFetch: boolean;
 }
 
-export const PROVIDERS: ProviderName[] = ["ollama", "openai", "openrouter", "sandbase", "anthropic"];
+export const PROVIDERS: ProviderName[] = ["ollama", "gpt2", "openai", "openrouter", "sandbase", "anthropic"];
 
 const OPENROUTER_FREE_MODELS = [
   "openrouter/free",
@@ -148,6 +149,16 @@ const DEFAULT_PROFILES: Record<ProviderName, ProviderProfile> = {
     model: "qwen2.5:3b",
     models: ["qwen2.5:3b"],
     contextWindow: 8192,
+  },
+  gpt2: {
+    baseUrl: "",
+    apiKey: "",
+    model: "gpt2",
+    models: ["gpt2"],
+    // GPT-2's hard limit is 1024 tokens; the profile window is 2048 so the
+    // shared context budget (window - maxTokens >= 1024) stays valid. The
+    // worker truncates prompts to the model's real 1024-token limit.
+    contextWindow: 2048,
   },
   openai: {
     baseUrl: "https://api.openai.com/v1",
@@ -182,6 +193,7 @@ const DEFAULT_PROFILES: Record<ProviderName, ProviderProfile> = {
 export function isProviderName(value: unknown): value is ProviderName {
   return (
     value === "ollama" ||
+    value === "gpt2" ||
     value === "openai" ||
     value === "openrouter" ||
     value === "sandbase" ||
@@ -375,7 +387,7 @@ export function isLocalUrl(url: string): boolean {
 
 export function resolveApiKey(provider: ProviderName, profile: ProviderProfile): string {
   let apiKey = profile.apiKey;
-  if (!apiKey && provider !== "ollama") apiKey = process.env.HARNESS_API_KEY?.trim() ?? "";
+  if (!apiKey && provider !== "ollama" && provider !== "gpt2") apiKey = process.env.HARNESS_API_KEY?.trim() ?? "";
   if (!apiKey && provider === "openai") {
     apiKey = process.env.DSH_API_KEY?.trim() ?? process.env.OPENAI_API_KEY?.trim() ?? "";
   }

@@ -62,6 +62,14 @@ test("settings offers the OpenRouter provider", async () => {
   assert.match(html, /<option value="openrouter">OpenRouter \(free models\)<\/option>/);
 });
 
+test("settings offers the local GPT-2 provider", async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const html = await fs.readFile(path.join(root, "web", "index.html"), "utf8");
+  assert.match(html, /<option value="gpt2">GPT-2 \(local\)<\/option>/);
+  const source = await fs.readFile(path.join(root, "web", "app.js"), "utf8");
+  assert.match(source, /provider === "gpt2"/);
+});
+
 test("settings exposes the entire PC access warning", async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const html = await fs.readFile(path.join(root, "web", "index.html"), "utf8");

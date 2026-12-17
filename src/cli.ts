@@ -369,7 +369,7 @@ async function handleCommand(line: string, app: AppState, ui: ConsoleUi): Promis
           const profile = app.config.providers[name];
           const key = resolveApiKey(name, profile);
           const marker = name === app.settings.provider ? "*" : " ";
-          const status = name === "ollama" ? "local" : key ? "key set" : "no key";
+          const status = name === "ollama" || name === "gpt2" ? "local" : key ? "key set" : "no key";
           lines.push(`${marker} ${name}  ${profile.model}  ${status}`);
         }
         ui.notice(lines.join("\n"));
